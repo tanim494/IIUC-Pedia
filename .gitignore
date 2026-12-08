@@ -44,3 +44,10 @@ captures/
 # --- OS cruft ---
 .DS_Store
 Thumbs.db
+
+# --- Migration & Cloudflare Worker ---
+cloudflare-worker/node_modules/
+cloudflare-worker/.wrangler/
+.venv-migrate/
+*serviceAccount*.json
+*firebase-adminsdk*.json

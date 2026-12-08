@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
@@ -93,6 +94,10 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
     private boolean isLoading = false;
     private boolean moreMessagesAvailable = true;
     private DocumentSnapshot oldestMessageSnapshot = null;
+    // Messages pulled in by pagination. The realtime listener only ever returns the newest 50,
+    // so on each snapshot we re-prepend these — otherwise one new message would collapse the
+    // chat back to 50 and throw away everything the user scrolled up to read.
+    private final List<CommunityMessage> olderMessagesCache = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -146,7 +151,10 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 super.onScrolled(recyclerView, dx, dy);
 
-                if (layoutManager.findFirstCompletelyVisibleItemPosition() == 0 && dy < 0) {
+                // Older messages load as the user approaches the top (2 items of headroom), so
+                // history appears before they hit the hard edge. dy < 0 = scrolling upward.
+                int firstVisible = layoutManager.findFirstVisibleItemPosition();
+                if (dy < 0 && firstVisible != RecyclerView.NO_POSITION && firstVisible <= 1) {
                     if (!isLoading && moreMessagesAvailable) {
                         loadMoreMessages();
                     }
@@ -222,7 +230,16 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                     if (task.isSuccessful() && task.getResult() != null && !task.getResult().isEmpty()) {
                         String documentId = task.getResult().getDocuments().get(0).getId();
                         chatRef.document(documentId).delete()
-                                .addOnSuccessListener(aVoid -> Toast.makeText(this, "Message deleted.", Toast.LENGTH_SHORT).show())
+                                .addOnSuccessListener(aVoid -> {
+                                    // The realtime snapshot only covers the newest 50, so a deleted
+                                    // message that lives in paginated history won't be re-emitted
+                                    // and would otherwise stay on screen. Drop it from the cache.
+                                    olderMessagesCache.removeIf(m ->
+                                            Objects.equals(m.getUserStudentId(), message.getUserStudentId())
+                                                    && m.getTimestamp() != null
+                                                    && m.getTimestamp().equals(message.getTimestamp()));
+                                    Toast.makeText(this, "Message deleted.", Toast.LENGTH_SHORT).show();
+                                })
                                 .addOnFailureListener(e -> {
                                     Log.e(TAG, "Error deleting message", e);
                                     Toast.makeText(this, "Failed to delete message: " + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -420,21 +437,35 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                         return;
                     }
 
-                    if (snapshots != null && !snapshots.isEmpty()) {
-                        oldestMessageSnapshot = snapshots.getDocuments().get(snapshots.size() - 1);
+                    if (snapshots != null) {
+                        // The listener always returns the newest 50 (newest-first). Flip to
+                        // oldest→newest and prepend the paginated history so nothing the user
+                        // scrolled up to read is dropped when a new message arrives.
+                        List<CommunityMessage> latest = new ArrayList<>(snapshots.toObjects(CommunityMessage.class));
+                        Collections.reverse(latest);
 
-                        List<CommunityMessage> newMessages = new ArrayList<>();
-                        for (CommunityMessage message : snapshots.toObjects(CommunityMessage.class)) {
-                            newMessages.add(message);
+                        // Only the FIRST snapshot seeds the pagination cursor. Later snapshots must
+                        // not touch it: once the user has scrolled past 50 messages, a new message
+                        // arriving would otherwise reset the cursor to the newest-50's oldest and
+                        // re-fetch rows already in the cache.
+                        if (oldestMessageSnapshot == null && !snapshots.isEmpty()) {
+                            oldestMessageSnapshot = snapshots.getDocuments().get(snapshots.size() - 1);
                         }
-                        Collections.reverse(newMessages);
 
-                        boolean wasAtBottom = isNearBottom();
-                        chatAdapter.submitMessages(newMessages);
-                        if (wasAtBottom) recyclerView.scrollToPosition(messageList.size() - 1);
+                        List<CommunityMessage> merged = new ArrayList<>(olderMessagesCache);
+                        for (CommunityMessage message : latest) {
+                            if (!combinedListContains(merged, message)) {
+                                merged.add(message);
+                            }
+                        }
+
+                        if (!merged.isEmpty()) {
+                            boolean wasAtBottom = isNearBottom();
+                            chatAdapter.submitMessages(merged);
+                            if (wasAtBottom) recyclerView.scrollToPosition(messageList.size() - 1);
+                        }
                     }
                     isLoading = false;
-                    moreMessagesAvailable = snapshots.size() >= 50;
                 });
     }
 
@@ -453,7 +484,7 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
         if (oldestMessageSnapshot == null) return;
 
         isLoading = true;
-        moreMessagesAvailable = false;
+        moreMessagesAvailable = false;   // guard against re-entrancy while this page is in flight
 
         chatRef.orderBy("timestamp", Query.Direction.DESCENDING)
                 .startAfter(oldestMessageSnapshot)
@@ -467,19 +498,51 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                         for (CommunityMessage message : snapshots.toObjects(CommunityMessage.class)) {
                             olderMessages.add(message);
                         }
-                        Collections.reverse(olderMessages);
+                        Collections.reverse(olderMessages);   // → oldest→newest, matching messageList
 
-                        List<CommunityMessage> combined = new ArrayList<>(olderMessages);
+                        // Dedupe against everything already shown: a message that arrived via the
+                        // realtime listener after this page was fetched appears in both the cache
+                        // and the newest-50 snapshot, so only genuinely-new-to-the-view rows are
+                        // prepended.
+                        List<CommunityMessage> fresh = new ArrayList<>();
+                        for (CommunityMessage m : olderMessages) {
+                            if (!combinedListContains(messageList, m)) fresh.add(m);
+                        }
+                        olderMessagesCache.addAll(0, fresh);
+
+                        List<CommunityMessage> combined = new ArrayList<>(olderMessagesCache);
                         combined.addAll(messageList);
                         chatAdapter.submitMessages(combined);
-
                     }
                     isLoading = false;
+                    // Only a full page means more may exist; a short page (or an empty one) is the
+                    // last page, so stay exhausted instead of re-arming forever.
+                    boolean lastPage = snapshots == null || snapshots.size() < 50;
+                    moreMessagesAvailable = !lastPage;
                 })
                 .addOnFailureListener(e -> {
                     isLoading = false;
+                    moreMessagesAvailable = true;        // allow a retry on the next upward scroll
                     Toast.makeText(this, "Failed to load older messages.", Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    /**
+     * Whether {@code candidate} is already present in {@code haystack}, using the same identity
+     * rule as the adapter's DiffUtil (same sender + same send-time). Guards both the pagination
+     * prepend and the realtime snapshot merge against inserting a message that the other path
+     * already added.
+     */
+    private boolean combinedListContains(List<CommunityMessage> haystack, CommunityMessage candidate) {
+        if (candidate.getTimestamp() == null) return false;
+        long candidateMs = candidate.getTimestamp().getTime();
+        for (CommunityMessage m : haystack) {
+            if (m.getTimestamp() != null && m.getTimestamp().getTime() == candidateMs
+                    && Objects.equals(m.getUserStudentId(), candidate.getUserStudentId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void sendMessage() {

@@ -15,9 +15,14 @@ import java.util.List;
 
 public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder> {
 
+    /** Sort mode for the file list. */
+    public enum SortMode { NEWEST_FIRST, ALPHABETICAL }
+
     private final List<FileItem> displayList;
     private final List<FileItem> fullList;
     private final OnItemClickListener listener;
+    private SortMode sortMode = SortMode.NEWEST_FIRST;
+    private String lastQuery = "";   // retained so a sort change keeps the active search
 
     public interface OnItemClickListener {
         void onItemClick(FileItem item);
@@ -33,10 +38,43 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
     public void updateData(List<FileItem> newFiles) {
         this.fullList.clear();
         this.fullList.addAll(newFiles);
+        sortFullList();
         filterList("");
     }
 
+    /** Re-sorts the backing list and refreshes the view, preserving the current search query. */
+    public void setSortMode(SortMode mode) {
+        if (this.sortMode == mode) return;
+        this.sortMode = mode;
+        sortFullList();
+        filterList(lastQuery);   // displayList is rebuilt from the freshly sorted fullList (notifies)
+    }
+
+    public SortMode getSortMode() {
+        return sortMode;
+    }
+
+    private void setLastQuery(String query) {
+        this.lastQuery = query == null ? "" : query;
+    }
+
+    private void sortFullList() {
+        if (sortMode == SortMode.NEWEST_FIRST) {
+            // Newest first; files without a timestamp (legacy) sink to the bottom, name-ordered.
+            fullList.sort((a, b) -> {
+                if (a.getUploadedAt() != b.getUploadedAt()) {
+                    return Long.compare(b.getUploadedAt(), a.getUploadedAt());
+                }
+                return a.getFileName().compareToIgnoreCase(b.getFileName());
+            });
+        } else {
+            fullList.sort((a, b) -> a.getFileName().compareToIgnoreCase(b.getFileName()));
+        }
+    }
+
     public void filterList(String query) {
+        if (query == null) query = "";
+        setLastQuery(query);
         displayList.clear();
         if (query.isEmpty()) {
             displayList.addAll(fullList);
@@ -67,6 +105,10 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         String uploaderText = item.getUploader() != null && !item.getUploader().isEmpty()
                 ? "Contributed by " + item.getUploader()
                 : "Public Resource";
+        String meta = formatMeta(item);
+        if (!meta.isEmpty()) {
+            uploaderText += "  •  " + meta;
+        }
         holder.tvUploader.setText(uploaderText);
 
         // Delete button visibility logic
@@ -92,6 +134,29 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
     @Override
     public int getItemCount() {
         return displayList.size();
+    }
+
+    /** "12 Mar 2026 • 2.4 MB", with whichever part is available. Empty when neither is. */
+    private String formatMeta(FileItem item) {
+        String date = "";
+        if (item.getUploadedAt() > 0) {
+            date = new java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.getDefault())
+                    .format(new java.util.Date(item.getUploadedAt()));
+        }
+        String size = "";
+        if (item.getFileSize() > 0) {
+            size = formatFileSize(item.getFileSize());
+        }
+        if (!date.isEmpty() && !size.isEmpty()) {
+            return date + " • " + size;
+        }
+        return date.isEmpty() ? size : date;
+    }
+
+    private String formatFileSize(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return String.format(java.util.Locale.US, "%.1f KB", bytes / 1024.0);
+        return String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0));
     }
 
     public static class FileViewHolder extends RecyclerView.ViewHolder {

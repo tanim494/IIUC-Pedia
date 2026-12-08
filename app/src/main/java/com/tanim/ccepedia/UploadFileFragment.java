@@ -37,8 +37,6 @@ import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,7 +55,6 @@ public class UploadFileFragment extends Fragment {
     private String[] semesters = {"1", "2", "3", "4", "5", "6", "7", "8"};
 
     private FirebaseFirestore db;
-    private FirebaseStorage storage;
     private String deptCode;
 
     private ActivityResultLauncher<String> filePickerLauncher;
@@ -77,7 +74,6 @@ public class UploadFileFragment extends Fragment {
         thankText = view.findViewById(R.id.thankText);
 
         db = FirebaseFirestore.getInstance();
-        storage = FirebaseStorage.getInstance();
 
         deptCode = UserData.getInstance().getDepartmentName();
 
@@ -249,18 +245,22 @@ public class UploadFileFragment extends Fragment {
         progressBar.setVisibility(View.VISIBLE);
         btnUpload.setEnabled(false);
 
-        String storageFileName = fileName;
         String storageDept = UserData.getInstance().getDepartmentName();
+        String filePath = storageDept + "/" + semesterId + "/" + courseId + "/" + fileName;
 
-        StorageReference storageRef = storage.getReference();
-        String filePath = storageDept + "/" + semesterId + "/" + courseId + "/" + storageFileName;
-        StorageReference fileRef = storageRef.child(filePath);
+        B2StorageClient.uploadUri(requireContext(), fileUri, filePath, "application/pdf",
+                new B2StorageClient.UploadCallback() {
+                    @Override
+                    public void onSuccess(String downloadUrl, String storagePath) {
+                        if (!isAdded()) return;
+                        saveFileMetadata(fileName, downloadUrl, storagePath, semesterId, courseId);
+                    }
 
-        fileRef.putFile(fileUri)
-                .addOnSuccessListener(taskSnapshot -> fileRef.getDownloadUrl()
-                        .addOnSuccessListener(uri -> saveFileMetadata(fileName, uri.toString(), semesterId, courseId))
-                        .addOnFailureListener(e -> showUploadError("Upload failed: " + e.getMessage())))
-                .addOnFailureListener(e -> showUploadError("Upload failed: " + e.getMessage()));
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        showUploadError("Upload failed: " + errorMessage);
+                    }
+                });
     }
 
     // Reset the form's busy state and report an error, but only while still attached — these fire
@@ -272,17 +272,28 @@ public class UploadFileFragment extends Fragment {
         btnUpload.setEnabled(true);
     }
 
-    private void saveFileMetadata(String fileName, String downloadUrl, String semesterId, String courseId) {
+    private void saveFileMetadata(String fileName, String downloadUrl, String storagePath,
+                                  String semesterId, String courseId) {
         Map<String, Object> fileData = new HashMap<>();
         fileData.put("fileName", fileName);
         fileData.put("url", downloadUrl);
+        fileData.put("storagePath", storagePath);
         fileData.put("uploadedAt", System.currentTimeMillis());
+        long size = querySelectedFileSize();
+        if (size > 0) {
+            fileData.put("fileSize", size);
+        }
 
         UserData user = UserData.getInstance();
         if (user != null) {
             String uploaderNameId = user.getName() + " (ID: " + user.getStudentId() + ")";
             fileData.put("uploadedBy", uploaderNameId);
             fileData.put("uploaderStudentId", user.getStudentId());
+            // Direct-lookup key for view-count increments (ViewTracker), avoiding a query per view.
+            FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
+            if (firebaseUser != null) {
+                fileData.put("uploaderUid", firebaseUser.getUid());
+            }
         } else {
             FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
             if (firebaseUser != null) {
@@ -326,6 +337,22 @@ public class UploadFileFragment extends Fragment {
                     showUploadSuccessDialog(fileName, downloadUrl);
                 })
                 .addOnFailureListener(e -> showUploadError("Failed to save file metadata: " + e.getMessage()));
+    }
+
+    private long querySelectedFileSize() {
+        if (selectedFileUri == null || getContext() == null) return -1;
+        if (!"content".equals(selectedFileUri.getScheme())) return -1;
+        try (Cursor cursor = requireContext().getContentResolver()
+                .query(selectedFileUri, new String[]{OpenableColumns.SIZE}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int idx = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (idx >= 0 && !cursor.isNull(idx)) {
+                    return cursor.getLong(idx);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return -1;
     }
 
     // Key each course's file docs on the (sanitized) file name so re-uploading the same name

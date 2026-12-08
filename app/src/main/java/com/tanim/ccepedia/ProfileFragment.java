@@ -26,9 +26,6 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
-import com.google.firebase.storage.UploadTask;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -48,8 +45,6 @@ public class ProfileFragment extends Fragment {
     private ImageView profileImage, profileImagePreview;
     private SwitchMaterial switchShowDate, switchShowSalat, switchShowRoutine;
 
-    private FirebaseStorage storage;
-    private StorageReference storageRef;
     private Uri selectedImageUri;
     private ActivityResultLauncher<Intent> imagePickerLauncher;
     private ActivityResultLauncher<String> pickImageLauncher;
@@ -111,8 +106,6 @@ public class ProfileFragment extends Fragment {
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
-        storage = FirebaseStorage.getInstance();
-        storageRef = storage.getReference();
         departmentRepository = new DepartmentRepository();
 
         setupImagePicker();
@@ -391,33 +384,38 @@ public class ProfileFragment extends Fragment {
 
                 byte[] imageData = baos.toByteArray();
                 String uid = mAuth.getCurrentUser().getUid();
-                StorageReference imageRef = storageRef.child("profile_pics/" + uid + ".jpg");
+                String storagePath = "profile_pics/" + uid + ".jpg";
 
-                UploadTask uploadTask = imageRef.putBytes(imageData);
-                uploadTask.addOnSuccessListener(taskSnapshot -> {
-                    imageRef.getDownloadUrl().addOnSuccessListener(uri -> {
-                        String downloadUrl = uri.toString();
-                        // Save to Firestore
-                        db.collection("users").document(uid)
-                                .update("photoUrl", downloadUrl)
-                                .addOnSuccessListener(aVoid -> {
-                                    UserData.getInstance().setPhotoUrl(downloadUrl);
-                                    if (profileImagePreview != null) {
-                                        Glide.with(ProfileFragment.this).load(downloadUrl).into(profileImagePreview);
-                                    }
-                                    // Refresh topbar in MainActivity
-                                    if (getActivity() instanceof MainActivity) {
-                                        ((MainActivity) getActivity()).loadProfileImage();
-                                    }
-                                    Toast.makeText(getContext(), "Profile picture updated", Toast.LENGTH_SHORT).show();
-                                })
-                                .addOnFailureListener(e -> {
-                                    Toast.makeText(getContext(), "Failed to save: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                                });
-                    });
-                }).addOnFailureListener(e -> {
-                    Toast.makeText(getContext(), "Upload failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                });
+                B2StorageClient.uploadBytes(imageData, storagePath, "image/jpeg",
+                        new B2StorageClient.UploadCallback() {
+                            @Override
+                            public void onSuccess(String downloadUrl, String resolvedPath) {
+                                if (!isAdded()) return;
+                                db.collection("users").document(uid)
+                                        .update("photoUrl", downloadUrl)
+                                        .addOnSuccessListener(aVoid -> {
+                                            if (!isAdded()) return;
+                                            UserData.getInstance().setPhotoUrl(downloadUrl);
+                                            if (profileImagePreview != null) {
+                                                Glide.with(ProfileFragment.this).load(downloadUrl).into(profileImagePreview);
+                                            }
+                                            if (getActivity() instanceof MainActivity) {
+                                                ((MainActivity) getActivity()).loadProfileImage();
+                                            }
+                                            Toast.makeText(getContext(), "Profile picture updated", Toast.LENGTH_SHORT).show();
+                                        })
+                                        .addOnFailureListener(e -> {
+                                            if (!isAdded()) return;
+                                            Toast.makeText(getContext(), "Failed to save: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                        });
+                            }
+
+                            @Override
+                            public void onFailure(String errorMessage) {
+                                if (!isAdded()) return;
+                                Toast.makeText(getContext(), "Upload failed: " + errorMessage, Toast.LENGTH_SHORT).show();
+                            }
+                        });
 
             } catch (IOException e) {
                 if (isAdded()) {

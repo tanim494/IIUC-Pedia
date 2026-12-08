@@ -20,8 +20,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +41,7 @@ public class FileListFragment extends Fragment {
     private SearchView searchView;
     private TextView emptyStateText;
     private MaterialButton shareCommunityButton;
+    private MaterialButton sortButton;
 
     public static FileListFragment newInstance(String semesterId, String courseId, String deptCode) {
         FileListFragment fragment = new FileListFragment();
@@ -77,6 +76,7 @@ public class FileListFragment extends Fragment {
         searchView = view.findViewById(R.id.searchViewFiles);
         emptyStateText = view.findViewById(R.id.emptyStateText);
         shareCommunityButton = view.findViewById(R.id.shareCommunityButton);
+        sortButton = view.findViewById(R.id.sortButton);
         TextView resourceHeader = view.findViewById(R.id.resourceHeaderText);
         TextView resourceSubtitle = view.findViewById(R.id.resourceSubtitleText);
 
@@ -91,7 +91,9 @@ public class FileListFragment extends Fragment {
         adapter = new FileAdapter(new ArrayList<>(), new FileAdapter.OnItemClickListener() {
             @Override
             public void onItemClick(FileItem item) {
-                if (item.getUploaderStudentId() != null) {
+                if (item.getUploaderUid() != null && !item.getUploaderUid().isEmpty()) {
+                    ViewTracker.incrementUserViewCountByUid(item.getUploaderUid());
+                } else if (item.getUploaderStudentId() != null) {
                     ViewTracker.incrementUserViewCount(item.getUploaderStudentId());
                 }
 
@@ -117,6 +119,7 @@ public class FileListFragment extends Fragment {
         recyclerView.setAdapter(adapter);
 
         setupSearch();
+        setupSortToggle();
         fetchFiles();
 
         shareCommunityButton.setOnClickListener(v -> {
@@ -125,6 +128,25 @@ public class FileListFragment extends Fragment {
         });
 
         return view;
+    }
+
+    /** Toggles the file list between newest-first (default) and A–Z ordering. */
+    private void setupSortToggle() {
+        updateSortButtonLabel(FileAdapter.SortMode.NEWEST_FIRST);
+        sortButton.setOnClickListener(v -> {
+            FileAdapter.SortMode current = adapter.getSortMode();
+            FileAdapter.SortMode next = current == FileAdapter.SortMode.NEWEST_FIRST
+                    ? FileAdapter.SortMode.ALPHABETICAL
+                    : FileAdapter.SortMode.NEWEST_FIRST;
+            adapter.setSortMode(next);
+            updateSortButtonLabel(next);
+        });
+    }
+
+    private void updateSortButtonLabel(FileAdapter.SortMode mode) {
+        sortButton.setText(mode == FileAdapter.SortMode.NEWEST_FIRST
+                ? "Newest first"
+                : "A–Z order");
     }
 
     private void setupSearch() {
@@ -201,12 +223,25 @@ public class FileListFragment extends Fragment {
                         String url = doc.getString("url");
                         String uploader = doc.getString("uploadedBy");
                         String uploaderStudentId = doc.getString("uploaderStudentId");
+                        String uploaderUid = doc.getString("uploaderUid");
+                        String storagePath = doc.getString("storagePath");
 
                         FileItem item = new FileItem(id, fileName, url, uploader);
                         item.setUploaderStudentId(uploaderStudentId);
+                        item.setUploaderUid(uploaderUid);
+                        item.setStoragePath(storagePath);
+                        Long uploadedAt = doc.getLong("uploadedAt");
+                        if (uploadedAt != null) {
+                            item.setUploadedAt(uploadedAt);
+                        }
+                        Long fileSize = doc.getLong("fileSize");
+                        if (fileSize != null) {
+                            item.setFileSize(fileSize);
+                        }
                         fetchedList.add(item);
                     }
 
+                    // Ordering is applied by the adapter (respects the current sort toggle).
                     adapter.updateData(fetchedList);
                 })
                 .addOnFailureListener(e -> {
@@ -227,22 +262,32 @@ public class FileListFragment extends Fragment {
 
         Toast.makeText(requireContext(), "Deleting file...", Toast.LENGTH_SHORT).show();
 
-        String storageDept = UserData.getInstance().getDepartmentName();
+        String storagePath = B2StorageClient.resolveStoragePath(item, deptCode, semesterId, courseId);
+        String firestoreDocPath = filesCollectionRef.document(item.getId()).getPath();
 
-        StorageReference fileRef = FirebaseStorage.getInstance().getReference()
-                .child(storageDept + "/" + semesterId + "/" + courseId + "/" + item.getFileName());
-
-        fileRef.delete()
-                .addOnSuccessListener(aVoid -> filesCollectionRef
+        B2StorageClient.deleteFile(storagePath, firestoreDocPath, new B2StorageClient.DeleteCallback() {
+            @Override
+            public void onSuccess() {
+                if (!isAdded()) return;
+                filesCollectionRef
                         .document(item.getId())
                         .delete()
                         .addOnSuccessListener(aVoid1 -> {
+                            if (!isAdded()) return;
                             Toast.makeText(requireContext(), "File deleted successfully", Toast.LENGTH_SHORT).show();
                             fetchFiles();
                         })
-                        .addOnFailureListener(e ->
-                                Toast.makeText(requireContext(), "Failed to delete metadata: " + e.getMessage(), Toast.LENGTH_SHORT).show()))
-                .addOnFailureListener(e ->
-                        Toast.makeText(requireContext(), "Failed to delete file: object does not exist at location. Check path.", Toast.LENGTH_SHORT).show());
+                        .addOnFailureListener(e -> {
+                            if (!isAdded()) return;
+                            Toast.makeText(requireContext(), "Failed to delete metadata: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        });
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), "Failed to delete file: " + errorMessage, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
