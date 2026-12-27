@@ -42,16 +42,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:fontFamily="@font/space_grotesk_bold"
-                android:text="Ahsanul Karim Tanim"
+                tools:text="@string/ahsanul_karim_tanim"
                 android:textColor="@color/textPrimary"
-                android:textSize="22sp" />
+                android:textSize="20sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:fontFamily="@font/manrope_regular"
-                android:text="Developer • CCE Batch 27"
+                tools:text="@string/developer_cce_batch_27"
                 android:textColor="@color/textPrimary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -78,7 +78,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="28dp"
+                app:cardCornerRadius="24dp"
                 app:cardElevation="2dp"
                 app:strokeColor="@color/dividerColor"
                 app:strokeWidth="1dp">
@@ -100,7 +100,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="28dp"
+                app:cardCornerRadius="24dp"
                 app:cardElevation="2dp"
                 app:strokeColor="@color/dividerColor"
                 app:strokeWidth="1dp">
@@ -122,7 +122,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="28dp"
+                app:cardCornerRadius="24dp"
                 app:cardElevation="2dp"
                 app:strokeColor="@color/dividerColor"
                 app:strokeWidth="1dp">

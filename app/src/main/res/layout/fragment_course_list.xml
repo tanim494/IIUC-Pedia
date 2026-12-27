@@ -80,7 +80,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:fontFamily="@font/manrope_medium"
-            android:text="No courses found."
+            android:text="@string/no_courses_found"
             android:textColor="@color/textSecondary"
             android:textSize="16sp"
             android:visibility="gone" />
@@ -102,7 +102,7 @@
             android:layout_gravity="bottom"
             android:layout_margin="16dp"
             android:background="@drawable/bg_button_scrim"
-            android:text="Share to Community"
+            android:text="@string/share_to_community"
             android:textColor="@color/accent_community"
             app:backgroundTint="@null"
             app:icon="@drawable/logo"

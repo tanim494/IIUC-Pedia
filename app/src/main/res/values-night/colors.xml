@@ -65,4 +65,10 @@
     <color name="invite_chip_bg">#33000000</color>
     <color name="invite_outline">#59000000</color>
     <color name="invite_ripple">#33FFFFFF</color>
+
+    <!-- Catalogue spine (signature move) — night -->
+    <color name="header_band">#0B4034</color>
+    <color name="on_header_band">#E6FFF7</color>
+    <color name="on_header_band_muted">#9FCFC2</color>
+    <color name="spine_tint">#00543F</color>
 </resources>

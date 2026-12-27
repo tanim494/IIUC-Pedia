@@ -26,6 +26,10 @@
             android:name=".CommunityActivity"
             android:exported="false" />
         <activity
+            android:name=".CropActivity"
+            android:exported="false"
+            android:theme="@style/Theme.IIUCPedia" />
+        <activity
             android:name=".RegisterActivity"
             android:exported="false" />
         <activity

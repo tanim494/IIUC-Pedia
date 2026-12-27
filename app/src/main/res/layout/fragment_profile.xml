@@ -7,285 +7,203 @@
     android:background="@color/backgroundColor"
     android:fillViewport="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="18dp"
         android:paddingBottom="32dp">
 
-        <!-- Profile Card -->
+        <!-- ===================== Identity band ===================== -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/profileHeaderCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="50dp"
-            android:theme="@style/ThemeOverlay.App.NoElevationTint"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:layout_constraintTop_toTopOf="parent">
+            app:cardBackgroundColor="@color/header_band"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="24dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="18dp">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
-                    app:cardCornerRadius="50dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="2dp">
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    app:cardBackgroundColor="@color/on_header_band"
+                    app:cardCornerRadius="32dp"
+                    app:cardElevation="0dp">
 
                     <ImageView
                         android:id="@+id/profileImage"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@color/backgroundColor"
-                        android:padding="5dp"
-                        android:scaleType="centerInside"
+                        android:contentDescription="@string/profile_picture"
+                        android:scaleType="centerCrop"
                         android:src="@drawable/ic_profile"
-                        app:tint="@color/textSecondary" />
+                        app:tint="@color/header_band" />
                 </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/nameText"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:fontFamily="@font/space_grotesk_bold"
-                    android:text="User Name"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="22sp" />
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/emailText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/manrope_regular"
-                    android:text="user@email.com"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="14sp" />
+                    <TextView
+                        android:id="@+id/nameText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/space_grotesk_bold"
+                        android:maxLines="1"
+                        tools:text="@string/user_name"
+                        android:textColor="@color/on_header_band"
+                        android:textSize="20sp" />
+
+                    <TextView
+                        android:id="@+id/idText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/manrope_medium"
+                        android:letterSpacing="0.02"
+                        tools:text="@string/id_loading"
+                        android:textColor="@color/on_header_band"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/emailText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/manrope_regular"
+                        android:maxLines="1"
+                        tools:text="@string/user_email_com"
+                        android:textColor="@color/on_header_band_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/editButton"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Edit Profile"
-                    android:textColor="@color/Blue"
+                    android:minWidth="0dp"
+                    android:text="@string/profile_edit"
+                    android:textColor="@color/on_header_band"
                     app:icon="@drawable/ic_right"
                     app:iconGravity="textEnd"
-                    app:iconSize="16dp"
-                    app:iconTint="@color/Blue" />
-
+                    app:iconSize="14dp"
+                    app:iconTint="@color/on_header_band" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Academic Info Card -->
+        <!-- ===================== Academic ===================== -->
+        <TextView
+            style="@style/CatalogueCapLabel"
+            android:text="@string/register_section_academic" />
+
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/academicInfoCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:layout_constraintTop_toBottomOf="@id/profileHeaderCard"
-            app:strokeColor="@color/dividerColor"
-            app:strokeWidth="1dp">
+            style="@style/CatalogueSheet">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/manrope_medium"
-                    android:text="Academic Information"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="16sp" />
-
-                <!-- Student ID -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                <LinearLayout style="@style/CatalogueRow">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_resources_soft"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_id"
-                        app:tint="@color/textSecondary" />
-
-                    <TextView
-                        android:id="@+id/idText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:text="ID: Loading..."
-                        android:textColor="@color/textPrimary"
-                        android:textSize="15sp" />
-                </LinearLayout>
-
-                <!-- Department -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_department"
-                        app:tint="@color/textSecondary" />
+                        app:tint="@color/accent_resources" />
 
                     <TextView
                         android:id="@+id/departmentText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:text="Dept: Loading..."
-                        android:textColor="@color/textPrimary"
-                        android:textSize="15sp" />
+                        style="@style/CatalogueRowTitle"
+                        android:layout_weight="1"
+                        tools:text="@string/dept_loading" />
                 </LinearLayout>
 
-                <!-- Semester -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                <View style="@style/CatalogueRule" />
+
+                <LinearLayout style="@style/CatalogueRow">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_schedule_soft"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_semester"
-                        app:tint="@color/textSecondary" />
+                        app:tint="@color/accent_schedule" />
 
                     <TextView
                         android:id="@+id/semesterText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:text="Semester: Loading..."
-                        android:textColor="@color/textPrimary"
-                        android:textSize="15sp" />
+                        style="@style/CatalogueRowTitle"
+                        android:layout_weight="1"
+                        tools:text="@string/semester_loading" />
                 </LinearLayout>
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Contact Info Card -->
+        <!-- ===================== Contact ===================== -->
+        <TextView
+            style="@style/CatalogueCapLabel"
+            android:text="@string/profile_contact" />
+
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/contactInfoCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:layout_constraintTop_toBottomOf="@id/academicInfoCard"
-            app:strokeColor="@color/dividerColor"
-            app:strokeWidth="1dp">
+            style="@style/CatalogueSheet">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+            <LinearLayout style="@style/CatalogueRow">
+
+                <ImageView
+                    style="@style/CatalogueRowIcon"
+                    android:backgroundTint="@color/accent_community_soft"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_phone"
+                    app:tint="@color/accent_community" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/manrope_medium"
-                    android:text="Contact Information"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="16sp" />
-
-                <!-- Phone -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_phone"
-                        app:tint="@color/textSecondary" />
-
-                    <TextView
-                        android:id="@+id/phoneText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:text="Phone: Loading..."
-                        android:textColor="@color/textPrimary"
-                        android:textSize="15sp" />
-                </LinearLayout>
-
+                    android:id="@+id/phoneText"
+                    style="@style/CatalogueRowTitle"
+                    android:layout_weight="1"
+                    tools:text="@string/phone_loading" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Display Preferences -->
+        <!-- ===================== Display preferences ===================== -->
+        <TextView
+            style="@style/CatalogueCapLabel"
+            android:text="@string/profile_prefs" />
+
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/displayPrefsCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:layout_constraintTop_toBottomOf="@id/contactInfoCard"
-            app:strokeColor="@color/dividerColor"
-            app:strokeWidth="1dp">
+            style="@style/CatalogueSheet">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/manrope_medium"
-                    android:text="Display Preferences"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="16sp" />
-
-                <!-- Toggle Date -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                <LinearLayout style="@style/CatalogueRow">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_marginEnd="16dp"
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/orange_soft"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_calendar"
-                        app:tint="@color/textSecondary" />
+                        app:tint="@color/orange" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -294,20 +212,12 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_medium"
-                            android:text="Show Date"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="15sp" />
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/profile_show_date" />
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Show today's date on Home"
-                            android:textColor="@color/textSecondary"
-                            android:textSize="12sp" />
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/profile_show_date_sub" />
                     </LinearLayout>
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
@@ -316,25 +226,16 @@
                         android:layout_height="wrap_content" />
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/dividerColor" />
+                <View style="@style/CatalogueRule" />
 
-                <!-- Toggle Salat Time -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                <LinearLayout style="@style/CatalogueRow">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_marginEnd="16dp"
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_ai_soft"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_prayer"
-                        app:tint="@color/textSecondary" />
+                        app:tint="@color/accent_ai" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -343,20 +244,12 @@
                         android:orientation="vertical">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_medium"
-                            android:text="Show Salat Time"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="15sp" />
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/profile_show_salat" />
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Show prayer times on Home"
-                            android:textColor="@color/textSecondary"
-                            android:textSize="12sp" />
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/profile_show_salat_sub" />
                     </LinearLayout>
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
@@ -365,60 +258,43 @@
                         android:layout_height="wrap_content" />
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/dividerColor" />
+                <View style="@style/CatalogueRule" />
 
-                <!-- Toggle Routine -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                <LinearLayout style="@style/CatalogueRow">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_marginEnd="16dp"
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/BlueLight"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_schedule"
-                        app:tint="@color/textSecondary" />
+                        app:tint="@color/Blue" />
 
                     <LinearLayout
                         android:id="@+id/routinePrefContent"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
-                        android:background="?attr/selectableItemBackgroundBorderless">
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/profile_show_routine" />
+
+                        <TextView
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/profile_show_routine_sub" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_medium"
-                            android:text="Show Class Routine"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="15sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Show routine on Home and enable editing"
-                            android:textColor="@color/textSecondary"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/manrope_semibold"
+                            android:text="@string/profile_update_routine"
+                            android:textColor="@color/primary"
                             android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="Click here to update routine"
-                            android:textColor="@color/Blue"
-                            android:textSize="12sp"
-                            android:fontFamily="@font/manrope_medium" />
                     </LinearLayout>
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
@@ -426,114 +302,87 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Stats Card (Conditional) -->
+        <!-- ===================== Stats (conditional) ===================== -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/statsCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
+            style="@style/CatalogueSheet"
             android:layout_marginTop="16dp"
             android:visibility="gone"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:layout_constraintTop_toBottomOf="@id/displayPrefsCard"
-            app:strokeColor="@color/dividerColor"
-            app:strokeWidth="1dp"
             tools:visibility="visible">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+            <LinearLayout style="@style/CatalogueRow">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    style="@style/CatalogueRowIcon"
+                    android:backgroundTint="@color/accent_resources_soft"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_semester"
+                    app:tint="@color/accent_resources" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:fontFamily="@font/manrope_medium"
-                    android:text="Platform Statistics"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="16sp" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/viewCountText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/manrope_regular"
-                    android:text="Total File Views: 0"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    <TextView
+                        style="@style/CatalogueRowTitle"
+                        android:text="@string/profile_stats" />
 
+                    <TextView
+                        android:id="@+id/viewCountText"
+                        style="@style/CatalogueRowSubtitle"
+                        tools:text="@string/total_file_views_0" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Edit Mode Form -->
+        <!-- ===================== Edit mode ===================== -->
         <LinearLayout
             android:id="@+id/editModeLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:orientation="vertical"
-            android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/profileHeaderCard">
+            android:visibility="gone">
 
-            <!-- Profile Image Upload (Admin/Moderator only) -->
             <LinearLayout
                 android:id="@+id/profileImageUploadLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:visibility="gone">
 
-                <TextView
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/profileImagePreviewCard"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_marginEnd="16dp"
+                    app:cardCornerRadius="38dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/dividerColor"
+                    app:strokeWidth="1dp">
+
+                    <ImageView
+                        android:id="@+id/profileImagePreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/profile_picture"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_profile" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnChangeProfileImage"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:fontFamily="@font/manrope_medium"
-                    android:text="Profile Picture"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="15sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/profileImagePreviewCard"
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        android:layout_marginEnd="16dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="2dp"
-                        app:strokeColor="@color/dividerColor"
-                        app:strokeWidth="1dp">
-
-                        <ImageView
-                            android:id="@+id/profileImagePreview"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/ic_profile"
-                            android:contentDescription="Profile Picture Preview" />
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnChangeProfileImage"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Change Image" />
-                </LinearLayout>
+                    android:text="@string/profile_change_image" />
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -542,7 +391,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:hint="Full Name"
+                android:hint="@string/full_name"
                 app:startIconDrawable="@drawable/ic_name">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -558,7 +407,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:hint="Student ID"
+                android:hint="@string/student_id"
                 app:startIconDrawable="@drawable/ic_id">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -574,7 +423,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:hint="Department"
+                android:hint="@string/department"
                 app:startIconDrawable="@drawable/ic_department">
 
                 <AutoCompleteTextView
@@ -590,7 +439,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:hint="Phone Number"
+                android:hint="@string/phone_optional"
                 app:startIconDrawable="@drawable/ic_phone">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -606,7 +455,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:hint="Semester"
+                android:hint="@string/semester"
                 app:startIconDrawable="@drawable/ic_semester">
 
                 <AutoCompleteTextView
@@ -622,7 +471,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:hint="Profile Link (Optional)"
+                android:hint="@string/profile_link_optional"
                 android:visibility="gone"
                 app:startIconDrawable="@drawable/ic_link">
 
@@ -637,25 +486,20 @@
                 android:id="@+id/saveButton"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:text="Save Changes"
+                android:text="@string/profile_save"
                 app:cornerRadius="12dp" />
-
         </LinearLayout>
 
-        <!-- Logout Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logoutButton"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginHorizontal="20dp"
             android:layout_marginTop="24dp"
-            android:text="Logout"
+            android:text="@string/profile_logout"
             android:textColor="@color/Red"
             app:cornerRadius="12dp"
-            app:layout_constraintTop_toBottomOf="@id/statsCard"
             app:strokeColor="@color/Red" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
+    </LinearLayout>
 </androidx.core.widget.NestedScrollView>

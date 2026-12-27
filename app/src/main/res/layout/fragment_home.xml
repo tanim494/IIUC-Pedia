@@ -16,11 +16,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="24dp"
-            android:paddingBottom="32dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="28dp">
 
-            <!-- ===================== Header: tri-calendar date + prayers ===================== -->
+            <!-- ===================== Date + prayer line ===================== -->
             <!-- Both lines are populated at runtime in HomeFragment#updatePrayerHeader:
                  line 1 = English · Bengali (Bangla) · Hijri date, line 2 = current + next salat. -->
             <TextView
@@ -28,6 +28,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/manrope_medium"
+                android:letterSpacing="0.02"
                 android:lineSpacingExtra="2dp"
                 android:textColor="@color/textSecondary"
                 android:textSize="12sp"
@@ -37,16 +38,16 @@
                 android:id="@+id/tv_hub_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:fontFamily="@font/manrope_semibold"
+                android:layout_marginTop="3dp"
+                android:fontFamily="@font/space_grotesk_bold"
                 android:text="@string/hub_title"
                 android:textColor="@color/textPrimary"
-                android:textSize="16sp"
+                android:textSize="17sp"
                 tools:text="Now Dhuhr 11:56 AM · Next Asr 4:29 PM" />
 
-            <!-- ===================== Today's Classes (personal routine) ===================== -->
+            <!-- ===================== Today's Classes ===================== -->
             <!-- Rows are added at runtime in HomeFragment#renderRoutineCard from the cached routine;
-                 the toggle hides/shows the list and tapping the card opens the routine editor. -->
+                 tapping the card opens the routine editor. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_routine"
                 android:layout_width="match_parent"
@@ -65,25 +66,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="14dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="12dp">
 
-                    <!-- Header: icon + live status (fills the space the old title left behind) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <ImageView
-                            android:layout_width="46dp"
-                            android:layout_height="46dp"
-                            android:layout_marginEnd="14dp"
-                            android:background="@drawable/bg_circle"
-                            android:backgroundTint="@color/accent_schedule_soft"
-                            android:contentDescription="@null"
-                            android:padding="11dp"
-                            android:src="@drawable/ic_schedule"
-                            app:tint="@color/accent_schedule" />
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="12dp"
+                            android:background="@drawable/bg_spine_rule" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -96,10 +93,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/manrope_semibold"
-                                android:letterSpacing="0.08"
+                                android:letterSpacing="0.12"
                                 android:textAllCaps="true"
                                 android:textColor="@color/textSecondary"
-                                android:textSize="11sp"
+                                android:textSize="10sp"
                                 tools:text="MONDAY" />
 
                             <TextView
@@ -112,23 +109,30 @@
                                 android:textSize="15sp"
                                 tools:text="In class now · CCE-2431" />
                         </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/textSecondary" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/routine_container"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="10dp"
                         android:orientation="vertical" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ===================== Admin Controls (conditional) ===================== -->
+            <!-- ===================== Admin controls (conditional) ===================== -->
             <LinearLayout
                 android:id="@+id/controlLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:orientation="horizontal"
                 android:visibility="gone">
 
@@ -139,12 +143,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
                     android:text="@string/admin_panel"
-                    android:textColor="@color/Blue"
+                    android:textColor="@color/primary"
                     android:textSize="13sp"
                     android:visibility="gone"
                     app:icon="@drawable/ic_profile"
                     app:iconSize="18dp"
-                    app:iconTint="@color/Blue" />
+                    app:iconTint="@color/primary" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/uploadBtn"
@@ -152,26 +156,26 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/upload_pdf"
-                    android:textColor="@color/Green"
+                    android:textColor="@color/primary"
                     android:textSize="13sp"
                     android:visibility="gone"
                     app:icon="@drawable/ic_pdf"
                     app:iconSize="18dp"
-                    app:iconTint="@color/Green" />
+                    app:iconTint="@color/primary" />
             </LinearLayout>
 
-            <!-- ===================== Announcements Carousel ===================== -->
+            <!-- ===================== Announcements carousel ===================== -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/noticesRecyclerView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:clipToPadding="false"
                 android:orientation="horizontal"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:listitem="@layout/item_notice" />
 
-            <!-- ===================== Promo Banner (toggled from code) ===================== -->
+            <!-- ===================== Promo banner (toggled from code) ===================== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/homeBannerCard"
                 android:layout_width="match_parent"
@@ -191,396 +195,418 @@
                     android:scaleType="centerCrop" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ===================== Explore Services ===================== -->
-            <TextView
+            <!-- ===================== Section: Explore Services ===================== -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:fontFamily="@font/space_grotesk_bold"
-                android:text="@string/explore_services"
-                android:textColor="@color/textPrimary"
-                android:textSize="18sp" />
+                android:layout_marginTop="26dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <!-- Community (wide) -->
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="9dp"
+                    android:background="@drawable/bg_spine_rule" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/space_grotesk_bold"
+                    android:text="@string/explore_services"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <!-- Primary destinations, ruled as catalogue rows inside one sheet -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_community"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:clickable="true"
-                android:focusable="true"
+                android:layout_marginTop="12dp"
                 app:cardBackgroundColor="@color/surfaceColor"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:rippleColor="@color/dividerColor"
                 app:strokeColor="@color/dividerColor"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="14dp">
+                    android:orientation="vertical">
 
-                    <ImageView
-                        android:id="@+id/community_icon"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:layout_marginEnd="14dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/accent_community_soft"
-                        android:contentDescription="@null"
-                        android:padding="11dp"
-                        android:src="@drawable/ic_forum"
-                        app:tint="@color/accent_community" />
-
+                    <!-- Community -->
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/card_community"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:background="@android:color/transparent"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="14dp">
+
+                        <ImageView
+                            android:id="@+id/community_icon"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:layout_marginEnd="14dp"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/accent_community_soft"
+                            android:contentDescription="@null"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_forum"
+                            app:tint="@color/accent_community" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/manrope_semibold"
+                                android:text="@string/community_chat"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="15sp" />
+
+                            <TextView
+                                android:id="@+id/community_subtitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:fontFamily="@font/manrope_regular"
+                                android:text="@string/community_chat_subtitle"
+                                android:textColor="@color/textSecondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
 
                         <TextView
+                            android:id="@+id/community_unread_badge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/space_grotesk_bold"
-                            android:text="@string/community_chat"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="16sp" />
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_badge_pill"
+                            android:fontFamily="@font/manrope_semibold"
+                            android:gravity="center"
+                            android:minWidth="20dp"
+                            android:minHeight="20dp"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="1dp"
+                            android:textColor="@color/white"
+                            android:textSize="11sp"
+                            android:visibility="gone"
+                            tools:text="3"
+                            tools:visibility="visible" />
 
-                        <TextView
-                            android:id="@+id/community_subtitle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/community_chat_subtitle"
-                            android:textColor="@color/textSecondary"
-                            android:textSize="12sp" />
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/textSecondary" />
                     </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/community_unread_badge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:background="@drawable/bg_badge_pill"
-                        android:fontFamily="@font/manrope_semibold"
-                        android:gravity="center"
-                        android:minWidth="20dp"
-                        android:minHeight="20dp"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="1dp"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:visibility="gone"
-                        tools:text="3"
-                        tools:visibility="visible" />
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="70dp"
+                        android:background="@color/dividerColor" />
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_right"
-                        app:tint="@color/textSecondary" />
+                    <!-- Resources -->
+                    <LinearLayout
+                        android:id="@+id/card_resources"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="14dp">
+
+                        <ImageView
+                            android:id="@+id/iv_res_icon"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:layout_marginEnd="14dp"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/accent_resources_soft"
+                            android:contentDescription="@null"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_pdf"
+                            app:tint="@color/accent_resources" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_res_title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/manrope_semibold"
+                                android:text="@string/academic_resources"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="15sp" />
+
+                            <TextView
+                                android:id="@+id/tv_res_subtitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:fontFamily="@font/manrope_regular"
+                                android:text="@string/academic_resources_subtitle"
+                                android:textColor="@color/textSecondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/textSecondary" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Resources (wide) -->
+            <!-- Shortcuts, same sheet language -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_resources"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:clickable="true"
-                android:focusable="true"
+                android:layout_marginTop="10dp"
                 app:cardBackgroundColor="@color/surfaceColor"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:rippleColor="@color/dividerColor"
                 app:strokeColor="@color/dividerColor"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="14dp">
+                    android:orientation="vertical">
 
-                    <ImageView
-                        android:id="@+id/iv_res_icon"
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:layout_marginEnd="14dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/accent_resources_soft"
-                        android:contentDescription="@null"
-                        android:padding="11dp"
-                        android:src="@drawable/ic_pdf"
-                        app:tint="@color/accent_resources" />
-
+                    <!-- Row 1 -->
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/tv_res_title"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:id="@+id/card_portal"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/space_grotesk_bold"
-                            android:text="@string/academic_resources"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="16sp" />
+                            android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="13dp">
 
-                        <TextView
-                            android:id="@+id/tv_res_subtitle"
-                            android:layout_width="wrap_content"
+                            <ImageView
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:layout_marginEnd="10dp"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/accent_portal_soft"
+                                android:contentDescription="@null"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_stportal"
+                                app:tint="@color/accent_portal" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/manrope_semibold"
+                                android:text="@string/portal"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/dividerColor" />
+
+                        <LinearLayout
+                            android:id="@+id/card_tracker"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/academic_resources_subtitle"
-                            android:textColor="@color/textSecondary"
-                            android:textSize="12sp" />
+                            android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="13dp">
+
+                            <ImageView
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:layout_marginEnd="10dp"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/accent_tracker_soft"
+                                android:contentDescription="@null"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_tracker"
+                                app:tint="@color/accent_tracker" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/manrope_semibold"
+                                android:text="@string/bus_tracker"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
                     </LinearLayout>
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_right"
-                        app:tint="@color/textSecondary" />
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dividerColor" />
+
+                    <!-- Row 2 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/card_schedule"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="13dp">
+
+                            <ImageView
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:layout_marginEnd="10dp"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/accent_schedule_soft"
+                                android:contentDescription="@null"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_bus"
+                                app:tint="@color/accent_schedule" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/manrope_semibold"
+                                android:text="@string/schedule"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/dividerColor" />
+
+                        <LinearLayout
+                            android:id="@+id/card_java"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="13dp">
+
+                            <ImageView
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:layout_marginEnd="10dp"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/accent_java_soft"
+                                android:contentDescription="@null"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_java"
+                                app:tint="@color/accent_java" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/manrope_semibold"
+                                android:text="@string/cp_in_java"
+                                android:textColor="@color/textPrimary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Shortcuts row 1 -->
+            <!-- ===================== Section: Latest Announcements ===================== -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <!-- Student Portal -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_portal"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/surfaceColor"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="@color/dividerColor"
-                    app:strokeColor="@color/dividerColor"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="14dp">
-
-                        <ImageView
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="12dp"
-                            android:background="@drawable/bg_circle"
-                            android:backgroundTint="@color/accent_portal_soft"
-                            android:contentDescription="@null"
-                            android:padding="9dp"
-                            android:src="@drawable/ic_stportal"
-                            app:tint="@color/accent_portal" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_semibold"
-                            android:text="@string/portal"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Bus Tracker -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_tracker"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/surfaceColor"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="@color/dividerColor"
-                    app:strokeColor="@color/dividerColor"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="14dp">
-
-                        <ImageView
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="12dp"
-                            android:background="@drawable/bg_circle"
-                            android:backgroundTint="@color/accent_tracker_soft"
-                            android:contentDescription="@null"
-                            android:padding="9dp"
-                            android:src="@drawable/ic_tracker"
-                            app:tint="@color/accent_tracker" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_semibold"
-                            android:text="@string/bus_tracker"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <!-- Shortcuts row 2 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <!-- Bus Schedule -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_schedule"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/surfaceColor"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="@color/dividerColor"
-                    app:strokeColor="@color/dividerColor"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="14dp">
-
-                        <ImageView
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="12dp"
-                            android:background="@drawable/bg_circle"
-                            android:backgroundTint="@color/accent_schedule_soft"
-                            android:contentDescription="@null"
-                            android:padding="9dp"
-                            android:src="@drawable/ic_bus"
-                            app:tint="@color/accent_schedule" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_semibold"
-                            android:text="@string/schedule"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- CP in JAVA -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_java"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/surfaceColor"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="@color/dividerColor"
-                    app:strokeColor="@color/dividerColor"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="14dp">
-
-                        <ImageView
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="12dp"
-                            android:background="@drawable/bg_circle"
-                            android:backgroundTint="@color/accent_java_soft"
-                            android:contentDescription="@null"
-                            android:padding="9dp"
-                            android:src="@drawable/ic_java"
-                            app:tint="@color/accent_java" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/manrope_semibold"
-                            android:text="@string/cp_in_java"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <!-- ===================== Latest Announcements ===================== -->
-            <TextView
-                android:id="@+id/tv_latest_announcements_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:fontFamily="@font/space_grotesk_bold"
-                android:text="@string/latest_announcements"
-                android:textColor="@color/textPrimary"
-                android:textSize="18sp" />
+                android:layout_marginTop="26dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="15dp"
+                    android:layout_marginEnd="9dp"
+                    android:background="@drawable/bg_spine_rule" />
+
+                <TextView
+                    android:id="@+id/tv_latest_announcements_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/space_grotesk_bold"
+                    android:text="@string/latest_announcements"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="18sp" />
+            </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/latestUpdatesRecyclerView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_latest_update" />
 
-            <!-- ===================== Invite / Share (emerald hero) ===================== -->
+            <!-- ===================== Invite / share ===================== -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_share_app"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="22dp"
                 app:cardBackgroundColor="?attr/colorPrimary"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -589,15 +615,15 @@
                         android:orientation="horizontal">
 
                         <com.google.android.material.card.MaterialCardView
-                            android:layout_width="46dp"
-                            android:layout_height="46dp"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             app:cardBackgroundColor="@color/invite_chip_bg"
-                            app:cardCornerRadius="14dp"
+                            app:cardCornerRadius="12dp"
                             app:cardElevation="0dp">
 
                             <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
                                 android:src="@drawable/ic_share"
@@ -617,13 +643,13 @@
                                 android:fontFamily="@font/space_grotesk_bold"
                                 android:text="@string/share_app_title"
                                 android:textColor="?attr/colorOnPrimary"
-                                android:textSize="17sp" />
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="3dp"
-                                android:alpha="0.85"
+                                android:alpha="0.88"
                                 android:fontFamily="@font/manrope_regular"
                                 android:lineSpacingMultiplier="1.15"
                                 android:text="@string/share_app_subtitle"
@@ -635,14 +661,14 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="18dp"
+                        android:layout_marginTop="16dp"
                         android:baselineAligned="false"
                         android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_share_app"
                             android:layout_width="0dp"
-                            android:layout_height="48dp"
+                            android:layout_height="46dp"
                             android:layout_weight="1"
                             android:fontFamily="@font/manrope_semibold"
                             android:insetTop="0dp"
@@ -662,8 +688,8 @@
                             android:id="@+id/btn_copy_invite"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="12dp"
+                            android:layout_height="46dp"
+                            android:layout_marginStart="10dp"
                             android:layout_weight="1"
                             android:fontFamily="@font/manrope_semibold"
                             android:insetTop="0dp"
@@ -681,7 +707,6 @@
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

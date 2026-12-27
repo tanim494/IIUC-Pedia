@@ -17,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.card.MaterialCardView;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -292,27 +293,75 @@ public class DeveloperFragment extends Fragment {
 
             card.addView(itemLayout);
 
-            // Click to open profile link
-            String finalLink = user.profileLink;
-            card.setOnClickListener(v -> {
-                if (finalLink == null || finalLink.isEmpty()) {
-                    Toast.makeText(getContext(), "No profile link set", Toast.LENGTH_SHORT).show();
-                    return;
-                }
+            // Tap a moderator/admin row to open their profile in a bottom sheet.
+            card.setOnClickListener(v -> showProfileViewerSheet(user));
+
+            moderatorListContainer.addView(card);
+        }
+    }
+
+    /** Bottom-sheet profile viewer: photo, name, role, student ID, views and a link action. */
+    private void showProfileViewerSheet(AppUser user) {
+        if (!isAdded() || getContext() == null) return;
+
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext(), R.style.Theme_IIUCPedia_BottomSheet);
+        View content = LayoutInflater.from(requireContext())
+                .inflate(R.layout.sheet_profile_viewer, null, false);
+        sheet.setContentView(content);
+
+        ImageView image = content.findViewById(R.id.sheetProfileImage);
+        TextView name = content.findViewById(R.id.sheetProfileName);
+        TextView role = content.findViewById(R.id.sheetProfileRole);
+        TextView id = content.findViewById(R.id.sheetProfileId);
+        TextView views = content.findViewById(R.id.sheetProfileViews);
+        View linkButton = content.findViewById(R.id.sheetProfileLinkBtn);
+
+        name.setText(user.name);
+        role.setText(user.role);
+        // Match the row format: "E221013 · CCE" — ID first, then the department when it exists.
+        StringBuilder idLine = new StringBuilder(
+                user.studentId != null && !user.studentId.isEmpty() ? user.studentId : "N/A");
+        if (user.department != null && !user.department.isEmpty()) {
+            idLine.append(" • ").append(user.department);
+        }
+        id.setText(idLine.toString());
+        views.setText(getString(R.string.viewer_views_count,
+                java.text.NumberFormat.getIntegerInstance().format(user.viewCount)));
+
+        if (user.photoUrl != null && !user.photoUrl.isEmpty()) {
+            image.setImageTintList(null);
+            Glide.with(requireContext())
+                    .load(user.photoUrl)
+                    .placeholder(R.drawable.ic_profile)
+                    .error(R.drawable.ic_profile)
+                    .circleCrop()
+                    .into(image);
+        } else {
+            image.setImageResource(R.drawable.ic_profile);
+            image.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    getResources().getColor(R.color.textSecondary, null)));
+        }
+
+        final String finalLink = user.profileLink;
+        if (finalLink != null && !finalLink.isEmpty()) {
+            linkButton.setVisibility(View.VISIBLE);
+            linkButton.setOnClickListener(v -> {
+                sheet.dismiss();
                 String url = finalLink;
                 if (!url.startsWith("http://") && !url.startsWith("https://")) {
                     url = "https://" + url;
                 }
                 try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                    startActivity(intent);
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 } catch (ActivityNotFoundException e) {
                     Toast.makeText(getContext(), "Could not open link", Toast.LENGTH_SHORT).show();
                 }
             });
-
-            moderatorListContainer.addView(card);
+        } else {
+            linkButton.setVisibility(View.GONE);
         }
+
+        sheet.show();
     }
 
     private void shareApp() {

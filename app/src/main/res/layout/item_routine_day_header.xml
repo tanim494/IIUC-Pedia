@@ -15,7 +15,7 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         app:cardBackgroundColor="@color/accent_schedule_soft"
-        app:cardCornerRadius="10dp"
+        app:cardCornerRadius="12dp"
         app:cardElevation="0dp">
 
         <ImageView

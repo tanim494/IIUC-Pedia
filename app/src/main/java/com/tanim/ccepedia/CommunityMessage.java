@@ -26,6 +26,9 @@ public class CommunityMessage {
     private String attachmentType;
     private String attachmentUrl;
     private String attachmentTitle;
+    // B2 key of an attachment this message owns (community_images/... or community_pdfs/...).
+    // Null for attachments that point at library files; those must never be deleted with the chat.
+    private String attachmentStoragePath;
 
     public CommunityMessage() {
     }
@@ -128,6 +131,14 @@ public class CommunityMessage {
 
     public void setAttachmentUrl(String attachmentUrl) {
         this.attachmentUrl = attachmentUrl;
+    }
+
+    public String getAttachmentStoragePath() {
+        return attachmentStoragePath;
+    }
+
+    public void setAttachmentStoragePath(String attachmentStoragePath) {
+        this.attachmentStoragePath = attachmentStoragePath;
     }
 
     public String getAttachmentTitle() {

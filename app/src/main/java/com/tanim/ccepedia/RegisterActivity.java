@@ -1,15 +1,20 @@
 package com.tanim.ccepedia;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Patterns;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
@@ -23,6 +28,10 @@ import java.util.regex.Pattern;
 
 public class RegisterActivity extends AppCompatActivity {
 
+    /** Extras for the "finish your profile after Google Sign-In" flow. */
+    public static final String EXTRA_GOOGLE_EMAIL = "google_email";
+    public static final String EXTRA_GOOGLE_NAME = "google_name";
+
     private TextInputEditText nameEditText, idEditText, phoneEditText, emailEditText, passwordEditText;
     private AutoCompleteTextView genderAutoComplete, semesterAutoComplete;
     private AutoCompleteTextView departmentAutoComplete;
@@ -32,10 +41,14 @@ public class RegisterActivity extends AppCompatActivity {
     private DepartmentRepository departmentRepository;
     private List<String> departmentIdList = new ArrayList<>();
 
+    /** True when the user came from Google Sign-In (they're already authenticated). */
+    private boolean isGoogleFlow;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
+        applySpineStatusBar();
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
@@ -52,6 +65,31 @@ public class RegisterActivity extends AppCompatActivity {
         departmentAutoComplete = findViewById(R.id.departmentSpinner);
 
         registerButton = findViewById(R.id.registerButton);
+
+        // Pre-fill from the Google Sign-In flow (first-time Google user finishing their profile).
+        Intent intent = getIntent();
+        String googleEmail = intent != null ? intent.getStringExtra(EXTRA_GOOGLE_EMAIL) : null;
+        String googleName = intent != null ? intent.getStringExtra(EXTRA_GOOGLE_NAME) : null;
+
+        isGoogleFlow = googleEmail != null;
+        if (googleEmail != null) {
+            emailEditText.setText(googleEmail);
+            emailEditText.setEnabled(false); // identity locked to the Google account
+            // Google users are already authenticated — hide the password field.
+            TextInputLayout passwordLayout = findViewById(R.id.passwordField);
+            if (passwordLayout != null) {
+                passwordLayout.setVisibility(View.GONE);
+            }
+            // Google flow reads as onboarding ("Finish your profile"), not a fresh sign-up.
+            TextView title = findViewById(R.id.titleTextView);
+            TextView subtitle = findViewById(R.id.subtitleTextView);
+            if (title != null) title.setText(R.string.register_google_title);
+            if (subtitle != null) subtitle.setText(R.string.register_google_subtitle);
+            registerButton.setText(R.string.continue_action);
+        }
+        if (googleName != null) {
+            nameEditText.setText(googleName);
+        }
 
         String[] semesters = new String[10];
         semesters[0] = "Select Semester";
@@ -106,14 +144,15 @@ public class RegisterActivity extends AppCompatActivity {
         final String rawId = idEditText.getText().toString().trim();
         final String phone = phoneEditText.getText().toString().trim();
         final String email = emailEditText.getText().toString().trim();
-        final String password = passwordEditText.getText().toString().trim();
+        final String password = passwordEditText.getText() != null
+                ? passwordEditText.getText().toString().trim() : "";
 
         final String gender = genderAutoComplete.getText().toString();
         final String semester = semesterAutoComplete.getText().toString();
         final String departmentId = departmentAutoComplete.getText().toString();
 
 
-        if (name.isEmpty() || rawId.isEmpty() || email.isEmpty() || password.isEmpty()) {
+        if (name.isEmpty() || rawId.isEmpty() || email.isEmpty()) {
             showAlert("Please fill in all required fields");
             return;
         }
@@ -132,12 +171,15 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        if (!isStrongPassword(password)) {
+        // Skip password check for Google Sign-In users (they're already authenticated).
+        if (!isGoogleFlow && !isStrongPassword(password)) {
             showAlert("Password must be at least 6 characters long.");
             return;
         }
 
-        if (gender.equals("Select Gender") || gender.isEmpty() || semester.equals("Select Semester") || semester.isEmpty() || departmentId.equals("Select Department") || departmentId.isEmpty()) {
+        if (gender.equals("Select Gender") || gender.isEmpty()
+                || semester.equals("Select Semester") || semester.isEmpty()
+                || departmentId.equals("Select Department") || departmentId.isEmpty()) {
             showAlert("Please select Gender, Semester, and Department.");
             return;
         }
@@ -154,50 +196,93 @@ public class RegisterActivity extends AppCompatActivity {
 
         registerButton.setEnabled(false);
 
-        // Create the account directly; a duplicate email is reported by Firebase as a
-        // collision error below. (The old fetchSignInMethodsForEmail() pre-check is
-        // deprecated and returns nothing when Email Enumeration Protection is enabled.)
-        mAuth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this, authTask -> {
-                    if (authTask.isSuccessful()) {
-                        FirebaseUser user = mAuth.getCurrentUser();
-                        if (user == null) {
-                            showAlert("Registration failed. Please try again.");
-                            registerButton.setEnabled(true);
-                            return;
-                        }
-                        user.sendEmailVerification()
-                                .addOnCompleteListener(emailTask -> {
-                                    if (emailTask.isSuccessful()) {
-                                        User newUser = new User(name, finalId, phone, email, gender, semester, finalDeptCode);
-                                        db.collection("users")
-                                                .document(user.getUid())
-                                                .set(newUser)
-                                                .addOnSuccessListener(aVoid -> {
-                                                    AnalyticsHelper.logSignUp("email");
-                                                    showAlert("Registration successful. Please verify your email.");
-                                                    mAuth.signOut();
-                                                    new Handler(Looper.getMainLooper()).postDelayed(this::finish, 1500);
-                                                })
-                                                .addOnFailureListener(e -> {
-                                                    showAlert("Error saving user data: " + e.getMessage());
-                                                    registerButton.setEnabled(true);
-                                                });
-                                    } else {
-                                        showAlert("Failed to send verification email.");
-                                        registerButton.setEnabled(true);
-                                    }
-                                });
-                    } else {
-                        Exception ex = authTask.getException();
-                        if (ex instanceof FirebaseAuthUserCollisionException) {
-                            showAlert("Email already in use");
+        if (isGoogleFlow) {
+            // User is already authenticated via Google — skip createUserWithEmailAndPassword.
+            saveUserToFirestore(null, name, finalId, phone, email, gender, semester, finalDeptCode, "google");
+        } else {
+            mAuth.createUserWithEmailAndPassword(email, password)
+                    .addOnCompleteListener(this, authTask -> {
+                        if (authTask.isSuccessful()) {
+                            FirebaseUser user = mAuth.getCurrentUser();
+                            if (user == null) {
+                                showAlert("Registration failed. Please try again.");
+                                registerButton.setEnabled(true);
+                                return;
+                            }
+                            user.sendEmailVerification()
+                                    .addOnCompleteListener(emailTask -> {
+                                        if (emailTask.isSuccessful()) {
+                                            saveUserToFirestore(user.getUid(), name, finalId, phone, email, gender, semester, finalDeptCode, "email");
+                                        } else {
+                                            // Account exists but no verification email was sent — sign them out
+                                            // so they are not stuck unable to re-register or log in.
+                                            mAuth.signOut();
+                                            Exception ex = emailTask.getException();
+                                            String detail = ex != null ? ex.getMessage() : "";
+                                            showAlert("Verification email failed to send. " + detail
+                                                    + " Please try logging in to receive a new verification link.");
+                                            registerButton.setEnabled(true);
+                                        }
+                                    });
                         } else {
-                            showAlert(ex != null ? ex.getMessage() : "Registration failed. Please try again.");
+                            Exception ex = authTask.getException();
+                            if (ex instanceof FirebaseAuthUserCollisionException) {
+                                showAlert("Email already in use");
+                            } else {
+                                showAlert(ex != null ? ex.getMessage() : "Registration failed. Please try again.");
+                            }
+                            registerButton.setEnabled(true);
                         }
-                        registerButton.setEnabled(true);
+                    });
+        }
+    }
+
+    /**
+     * Saves the user profile to Firestore and navigates to MainActivity.
+     *
+     * @param uid        Firebase uid (null for Google Sign-In → use current user).
+     * @param authMethod "email" or "google" for analytics.
+     */
+    private void saveUserToFirestore(String uid, String name, String id, String phone,
+                                     String email, String gender, String semester,
+                                     String department, String authMethod) {
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        String userId = uid != null ? uid : (currentUser != null ? currentUser.getUid() : null);
+
+        if (userId == null) {
+            showAlert("Session expired. Please sign in again.");
+            registerButton.setEnabled(true);
+            goToLogin();
+            return;
+        }
+
+        User newUser = new User(name, id, phone, email, gender, semester, department);
+        db.collection("users").document(userId).set(newUser)
+                .addOnSuccessListener(aVoid -> {
+                    AnalyticsHelper.logSignUp(authMethod);
+
+                    if ("google".equals(authMethod)) {
+                        // Google users go straight to MainActivity — no email verification needed.
+                        Intent intent = new Intent(RegisterActivity.this, MainActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+                    } else {
+                        showAlert("Registration successful. Please verify your email.");
+                        mAuth.signOut();
+                        new Handler(Looper.getMainLooper()).postDelayed(this::finish, 1500);
                     }
+                })
+                .addOnFailureListener(e -> {
+                    showAlert("Error saving user data: " + e.getMessage());
+                    registerButton.setEnabled(true);
                 });
+    }
+
+    private void goToLogin() {
+        Intent intent = new Intent(this, LoginActivity.class);
+        startActivity(intent);
+        finish();
     }
 
     private boolean isStrongPassword(String password) {
@@ -256,5 +341,13 @@ public class RegisterActivity extends AppCompatActivity {
         public String getDepartment() { return department; }
         public void setDepartment(String department) { this.department = department; }
 
+    }
+
+    /** Paints the system status bar to match the catalogue spine band behind it. */
+    private void applySpineStatusBar() {
+        getWindow().setStatusBarColor(androidx.core.content.ContextCompat.getColor(this, R.color.header_band));
+        androidx.core.view.WindowInsetsControllerCompat controller =
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(false);
     }
 }

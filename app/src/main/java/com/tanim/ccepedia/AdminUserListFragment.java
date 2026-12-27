@@ -1,6 +1,8 @@
 package com.tanim.ccepedia;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +25,8 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 public class AdminUserListFragment extends Fragment {
@@ -31,9 +35,18 @@ public class AdminUserListFragment extends Fragment {
     private SearchView searchView;
     private RecyclerView recyclerViewUsers;
     private UserListAdapter userAdapter;
-    private List<UserListModel> userList;
-    private List<UserListModel> allUsers;
+    private final List<UserListModel> allUsers = new ArrayList<>();
     private TextView tvUserCount;
+    private TextView tvFilterSummary;
+
+    // Filtering moved off the main thread and off every keystroke: typing only schedules one
+    // pass 180ms after the last character, and that pass runs on a worker thread. A generation
+    // counter makes sure a slow pass can never overwrite a newer result.
+    private static final long SEARCH_DEBOUNCE_MS = 180L;
+    private final Handler searchHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
+    private int searchGeneration = 0;
+    private Runnable pendingSearch;
 
     private FirebaseFirestore db;
     private DepartmentRepository departmentRepository;
@@ -55,20 +68,20 @@ public class AdminUserListFragment extends Fragment {
         spinnerDepartment = view.findViewById(R.id.spinnerDepartment);
         searchView = view.findViewById(R.id.searchView);
         tvUserCount = view.findViewById(R.id.tvUserCount);
+        tvFilterSummary = view.findViewById(R.id.tvFilterSummary);
         recyclerViewUsers = view.findViewById(R.id.recyclerViewUsers);
 
         // Keep the (permanently expanded) search box from stealing focus on entry — otherwise
         // it pops the keyboard, and the first Back press only dismisses that instead of leaving.
         searchView.clearFocus();
 
-        userList = new ArrayList<>();
-        allUsers = new ArrayList<>();
-        userAdapter = new UserListAdapter(getContext(), userList);
+        userAdapter = new UserListAdapter(getContext());
 
         recyclerViewUsers.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerViewUsers.setAdapter(userAdapter);
 
         setupSpinners();
+        setupFilterToggle(view);
 
         loadUsers(null, null, null, null);
 
@@ -81,12 +94,50 @@ public class AdminUserListFragment extends Fragment {
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                filterBySearch(newText);
+                scheduleSearch(newText);
                 return false;
             }
         });
 
         return view;
+    }
+
+    /** Filters start folded so the list owns the screen; the summary line says what is active. */
+    private void setupFilterToggle(View root) {
+        View toggle = root.findViewById(R.id.rowToggleFilters);
+        View container = root.findViewById(R.id.filterContainer);
+        View chevron = root.findViewById(R.id.ivFilterChevron);
+        if (toggle == null || container == null) return;
+
+        toggle.setOnClickListener(v -> {
+            boolean opening = container.getVisibility() != View.VISIBLE;
+            container.setVisibility(opening ? View.VISIBLE : View.GONE);
+            if (chevron != null) {
+                chevron.animate()
+                        .rotation(opening ? 270f : 90f)
+                        .setDuration(160)
+                        .start();
+            }
+        });
+    }
+
+    /** Names the active filters in the folded row, so the list's scope is never a guess. */
+    private void updateFilterSummary() {
+        if (tvFilterSummary == null) return;
+        List<String> active = new ArrayList<>();
+        addActiveFilter(active, spinnerDepartment);
+        addActiveFilter(active, spinnerSemester);
+        addActiveFilter(active, spinnerGender);
+        addActiveFilter(active, spinnerRole);
+        tvFilterSummary.setText(active.isEmpty()
+                ? getString(R.string.users_filters_none)
+                : android.text.TextUtils.join(" · ", active));
+    }
+
+    private void addActiveFilter(List<String> active, AutoCompleteTextView spinner) {
+        if (spinner == null) return;
+        String value = spinner.getText() == null ? "" : spinner.getText().toString().trim();
+        if (!value.isEmpty() && !"All".equalsIgnoreCase(value)) active.add(value);
     }
 
     private void setupSpinners() {
@@ -153,6 +204,7 @@ public class AdminUserListFragment extends Fragment {
         if ("All".equals(departmentFilter) || departmentFilter.isEmpty()) departmentFilter = null;
 
         loadUsers(gender, semester, role, departmentFilter);
+        updateFilterSummary();
 
         filterBySearch(searchView.getQuery().toString());
     }
@@ -177,7 +229,6 @@ public class AdminUserListFragment extends Fragment {
                         return u2.getLastLoggedIn().compareTo(u1.getLastLoggedIn());
                     });
 
-                    userList.clear();
                     allUsers.clear();
 
                     for (UserListModel user : fetchedUsers) {
@@ -203,34 +254,74 @@ public class AdminUserListFragment extends Fragment {
                         }
                     }
 
-                    userList.addAll(allUsers);
-                    userAdapter.notifyDataSetChanged();
-                    updateUserCount();
+                    submitFiltered(allUsers);
                 });
     }
 
-    private void filterBySearch(String query) {
-        if (query == null) query = "";
-        query = query.toLowerCase();
+    /** Schedules one filter pass shortly after the user stops typing. */
+    private void scheduleSearch(String query) {
+        if (searchHandler == null) return;
+        if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+        final String text = query == null ? "" : query;
+        pendingSearch = () -> runSearch(text);
+        searchHandler.postDelayed(pendingSearch, SEARCH_DEBOUNCE_MS);
+    }
 
-        List<UserListModel> filteredList = new ArrayList<>();
+    /** Filters off the main thread, then hands the result to DiffUtil on the main thread. */
+    private void runSearch(String query) {
+        final String needle = query.trim().toLowerCase();
+        final int generation = ++searchGeneration;
+        final List<UserListModel> snapshot = new ArrayList<>(allUsers);
 
-        for (UserListModel user : allUsers) {
-            if ((user.getName() != null && user.getName().toLowerCase().contains(query)) ||
-                    (user.getStudentId() != null && user.getStudentId().toLowerCase().contains(query))) {
-                filteredList.add(user);
+        if (searchExecutor == null || searchExecutor.isShutdown()) return;
+        searchExecutor.execute(() -> {
+            List<UserListModel> matches;
+            if (needle.isEmpty()) {
+                matches = snapshot;
+            } else {
+                matches = new ArrayList<>();
+                for (UserListModel user : snapshot) {
+                    String name = user.getName();
+                    String id = user.getStudentId();
+                    if ((name != null && name.toLowerCase().contains(needle))
+                            || (id != null && id.toLowerCase().contains(needle))) {
+                        matches.add(user);
+                    }
+                }
             }
-        }
+            final List<UserListModel> result = matches;
+            searchHandler.post(() -> {
+                if (generation != searchGeneration || !isAdded()) return;
+                submitFiltered(result);
+            });
+        });
+    }
 
-        userList.clear();
-        userList.addAll(filteredList);
-        userAdapter.notifyDataSetChanged();
-        updateUserCount();
+    /** Immediate filter, used by the spinner filters that already wait for a tap. */
+    private void filterBySearch(String query) {
+        scheduleSearch(query);
+    }
+
+    private void submitFiltered(List<UserListModel> items) {
+        userAdapter.submitList(new ArrayList<>(items));
+        updateUserCount(items.size());
     }
 
     private void updateUserCount() {
-        int count = userList.size();
-        String countText = count + " user(s)";
-        tvUserCount.setText(countText);
+        updateUserCount(userAdapter.getItemCount());
+    }
+
+    private void updateUserCount(int count) {
+        if (tvUserCount == null) return;
+        tvUserCount.setText(getResources().getQuantityString(R.plurals.admin_user_count, count, count));
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+        searchHandler.removeCallbacksAndMessages(null);
+        searchExecutor.shutdownNow();
+        tvUserCount = null;
     }
 }

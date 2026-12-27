@@ -16,22 +16,29 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View style="@style/CatalogueSpineRule" />
+
+                <TextView
+                    style="@style/CatalogueScreenTitle"
+                    android:text="@string/config_title" />
+            </LinearLayout>
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/space_grotesk_bold"
-                android:text="System Configuration"
-                android:textColor="@color/textPrimary"
-                android:textSize="24sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:fontFamily="@font/manrope_regular"
-                android:text="Manage app version, banners and external links"
+                android:text="@string/config_subtitle"
                 android:textColor="@color/textSecondary"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -41,47 +48,37 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="100dp"
+        android:paddingBottom="40dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp">
+            android:paddingHorizontal="16dp">
 
-            <!-- Core App Config -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/dividerColor"
-                app:strokeWidth="1dp">
+            <TextView
+                style="@style/CatalogueCapLabel"
+                android:text="@string/config_section_updates" />
+
+            <com.google.android.material.card.MaterialCardView style="@style/CatalogueSheet">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:text="App Version &amp; Updates"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="16sp" />
+                    android:paddingHorizontal="14dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="10dp">
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:hint="Version code (integer)"
+                        android:layout_marginBottom="10dp"
+                        android:hint="@string/config_version_hint"
                         app:startIconDrawable="@drawable/ic_notification">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editVersion"
                             android:layout_width="match_parent"
@@ -93,8 +90,10 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Update Web Link"
+                        android:layout_marginBottom="10dp"
+                        android:hint="@string/config_web_link_hint"
                         app:startIconDrawable="@drawable/ic_link">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editUpdateLink"
                             android:layout_width="match_parent"
@@ -106,9 +105,9 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:hint="Direct APK download link"
+                        android:hint="@string/config_apk_link_hint"
                         app:startIconDrawable="@drawable/ic_link">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editApkLink"
                             android:layout_width="match_parent"
@@ -120,45 +119,35 @@
                         android:id="@+id/switchForceUpdate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="8dp"
                         android:fontFamily="@font/manrope_medium"
-                        android:text="Force update (mandatory)"
+                        android:text="@string/config_force_update"
                         android:textColor="@color/textPrimary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Home Banner Config -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/dividerColor"
-                app:strokeWidth="1dp">
+            <TextView
+                style="@style/CatalogueCapLabel"
+                android:text="@string/config_section_banner" />
+
+            <com.google.android.material.card.MaterialCardView style="@style/CatalogueSheet">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:text="Dynamic Home Banner"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="16sp" />
+                    android:paddingHorizontal="14dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="4dp">
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:hint="Banner Image URL"
+                        android:layout_marginBottom="10dp"
+                        android:hint="@string/config_banner_url_hint"
                         app:startIconDrawable="@drawable/ic_id">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editHomeBannerUrl"
                             android:layout_width="match_parent"
@@ -170,8 +159,9 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="On Click URL"
+                        android:hint="@string/config_banner_click_hint"
                         app:startIconDrawable="@drawable/ic_right">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editHomeBannerClickUrl"
                             android:layout_width="match_parent"
@@ -181,174 +171,235 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Expandable Sections -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/toggleDevLinks"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="start|center_vertical"
-                android:text="Developer Social Links"
-                android:textColor="@color/textPrimary"
-                app:icon="@drawable/ic_arrow_drop_down"
-                app:iconGravity="end"
-                app:iconTint="@color/textSecondary" />
+            <TextView
+                style="@style/CatalogueCapLabel"
+                android:text="@string/config_section_links" />
 
-            <LinearLayout
-                android:id="@+id/layoutDevLinks"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+            <com.google.android.material.card.MaterialCardView style="@style/CatalogueSheet">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:hint="GitHub">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editDevGithub"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/toggleDevLinks"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/manrope_semibold"
+                            android:text="@string/config_dev_links"
+                            android:textColor="@color/textPrimary"
+                            android:textSize="14sp" />
+
+                        <ImageView
+                            android:contentDescription="@null"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_arrow_drop_down"
+                            app:tint="@color/textSecondary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutDevLinks"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textUri" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:orientation="vertical"
+                        android:paddingHorizontal="14dp"
+                        android:paddingBottom="8dp"
+                        android:visibility="gone">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:hint="Facebook">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editDevFacebook"
+                        <View style="@style/CatalogueRule" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginBottom="8dp"
+                            android:hint="@string/config_github">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editDevGithub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textUri" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:hint="@string/config_facebook">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editDevFacebook"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textUri" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="6dp"
+                            android:hint="@string/config_linkedin">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editDevLinkedin"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textUri" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+
+                    <View style="@style/CatalogueRule" />
+
+                    <LinearLayout
+                        android:id="@+id/toggleResourceLinks"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/manrope_semibold"
+                            android:text="@string/config_resource_links"
+                            android:textColor="@color/textPrimary"
+                            android:textSize="14sp" />
+
+                        <ImageView
+                            android:contentDescription="@null"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_arrow_drop_down"
+                            app:tint="@color/textSecondary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutResourceLinks"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textUri" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:orientation="vertical"
+                        android:paddingHorizontal="14dp"
+                        android:paddingBottom="8dp"
+                        android:visibility="gone">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="LinkedIn">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editDevLinkedin"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textUri" />
-                </com.google.android.material.textfield.TextInputLayout>
-            </LinearLayout>
+                        <View style="@style/CatalogueRule" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/toggleResourceLinks"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="start|center_vertical"
-                android:text="Club &amp; External Resource Links"
-                android:textColor="@color/textPrimary"
-                app:icon="@drawable/ic_arrow_drop_down"
-                app:iconGravity="end"
-                app:iconTint="@color/textSecondary" />
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginBottom="8dp"
+                            android:hint="@string/config_male_club_title">
 
-            <LinearLayout
-                android:id="@+id/layoutResourceLinks"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editClubMaleTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content" />
+                        </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:hint="Male Club Title">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editClubMaleTitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="12dp"
+                            android:hint="@string/config_male_club_url">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:hint="Male Club URL">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editClubMaleUrl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textUri" />
-                </com.google.android.material.textfield.TextInputLayout>
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editClubMaleUrl"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textUri" />
+                        </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:hint="Female Club Title">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editClubFemaleTitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:hint="@string/config_female_club_title">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Female Club URL">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editClubFemaleUrl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textUri" />
-                </com.google.android.material.textfield.TextInputLayout>
-            </LinearLayout>
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editClubFemaleTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="6dp"
+                            android:hint="@string/config_female_club_url">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/editClubFemaleUrl"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textUri" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveAppConfig"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="32dp"
-                android:text="Save System Config"
+                android:layout_marginTop="20dp"
+                android:text="@string/config_save"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_upload"
                 app:iconGravity="textStart" />
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:cardBackgroundColor="?attr/colorSecondaryContainer"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp">
+            <com.google.android.material.card.MaterialCardView style="@style/CatalogueSheet">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:layout_marginTop="16dp"
                     android:orientation="horizontal"
-                    android:padding="16dp">
+                    android:padding="14dp">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_notification"
                         app:tint="@color/textSecondary" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:text="Tip: Version code must be higher than the installed build to trigger the update prompt."
-                        android:textColor="@color/textPrimary"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/manrope_regular"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/config_tip"
+                        android:textColor="@color/textSecondary"
                         android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

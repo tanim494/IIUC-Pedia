@@ -20,11 +20,17 @@
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@drawable/ic_back"
             app:navigationIconTint="@color/textPrimary"
-            app:title="Community Hub"
-            app:titleCentered="true"
-            app:titleTextColor="@color/textPrimary" />
+            app:title="@string/community_title"
+            app:titleTextColor="@color/textPrimary"
+            app:titleTextAppearance="@style/TextAppearance.CoolAcademic.TitleLarge" />
 
     </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- 3dp emerald spine rule: the catalogue mark that separates chrome from content here. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:background="@color/header_band" />
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -36,14 +42,33 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:background="?attr/colorSecondaryContainer"
+            android:background="@color/spine_tint"
             android:fontFamily="@font/manrope_medium"
             android:gravity="center"
-            android:padding="8dp"
-            android:text="Displaying recent 100 messages"
-            android:textColor="@color/textPrimary"
-            android:textSize="11sp"
+            android:letterSpacing="0.04"
+            android:padding="7dp"
+            android:text="@string/community_history_limit"
+            android:textAllCaps="true"
+            android:textColor="@color/textSecondary"
+            android:textSize="10sp"
             android:visibility="gone"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvSearchEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/chat_history_limit_text"
+            android:background="@color/spine_tint"
+            android:fontFamily="@font/manrope_medium"
+            android:gravity="center"
+            android:letterSpacing="0.04"
+            android:padding="7dp"
+            android:textAllCaps="true"
+            android:textColor="@color/textSecondary"
+            android:textSize="14sp"
+            android:visibility="gone"
+            tools:text="No messages match &quot;exam&quot;"
             tools:visibility="visible" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -51,7 +76,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_above="@id/inputCard"
-            android:layout_below="@id/chat_history_limit_text"
+            android:layout_below="@id/tvSearchEmpty"
             android:clipToPadding="false"
             android:paddingHorizontal="12dp"
             android:paddingTop="12dp"
@@ -88,10 +113,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
-            android:layout_margin="12dp"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
+            android:layout_margin="10dp"
+            app:cardBackgroundColor="@color/surfaceColor"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/dividerColor"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -165,6 +192,17 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/communityAttachButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/attachment_paperclip"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_add"
+                        app:tint="@color/textSecondary" />
 
                     <EditText
                         android:id="@+id/communityMessageEditText"

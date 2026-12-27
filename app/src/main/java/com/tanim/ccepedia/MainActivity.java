@@ -196,7 +196,9 @@ public class MainActivity extends AppCompatActivity {
         if (needsUrl && (url == null || url.isEmpty())) return;
 
         Fragment fragment;
-        if (CommunityShare.TYPE_LINK.equals(type)) {
+        if (CommunityShare.TYPE_IMAGE.equals(type)) {
+            fragment = PdfViewerFragment.newInstance(url, attachmentFileName(title, url), null, true);
+        } else if (CommunityShare.TYPE_LINK.equals(type)) {
             fragment = WebFragment.newInstance(url);
         } else if (CommunityShare.TYPE_BUS_SCHEDULE.equals(type)) {
             fragment = new BusScheduleFragment();
@@ -227,6 +229,18 @@ public class MainActivity extends AppCompatActivity {
         intent.removeExtra(EXTRA_OPEN_URL);
         intent.removeExtra(EXTRA_OPEN_TYPE);
         intent.removeExtra(EXTRA_OPEN_TITLE);
+    }
+
+    /** Chat attachments carry no file name; fall back to the last URL segment so the viewer has a title. */
+    private static String attachmentFileName(String title, String url) {
+        if (title != null && !title.trim().isEmpty()) return title;
+        if (url == null) return "attachment";
+        String clean = url;
+        int q = clean.indexOf('?');
+        if (q >= 0) clean = clean.substring(0, q);
+        int slash = clean.lastIndexOf('/');
+        if (slash >= 0 && slash + 1 < clean.length()) clean = clean.substring(slash + 1);
+        return clean;
     }
 
     /** Extracts "semester_N" from title like "CCE/Semester 1 Resources" */
@@ -825,4 +839,5 @@ public class MainActivity extends AppCompatActivity {
         dismissProgressDialog();
         unregisterApkReceiver();
     }
+
 }

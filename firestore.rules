@@ -43,8 +43,31 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedIn();
-      // Owner can write their own doc; admin/moderator can write any user doc
-      allow write: if signedIn() && (request.auth.uid == uid || isAdminOrModerator(request.auth.uid));
+
+      // Owners can create their own profile, but cannot self-assign admin/moderator roles.
+      allow create: if signedIn()
+        && (
+          isAdminOrModerator(request.auth.uid)
+          || (request.auth.uid == uid
+              && (!('role' in request.resource.data) || request.resource.data.role == 'student'))
+        );
+
+      // Owners can edit their profile (except role/viewCount); admins/moderators can edit any;
+      // any signed-in user can increment viewCount by exactly 1.
+      allow update: if signedIn() && (
+        isAdminOrModerator(request.auth.uid)
+        || (
+          request.auth.uid == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'viewCount'])
+        )
+        || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount'])
+          && resource.data.viewCount is number
+          && request.resource.data.viewCount == resource.data.viewCount + 1
+        )
+      );
+
+      allow delete: if signedIn() && isAdminOrModerator(request.auth.uid);
     }
 
     match /viewCounter/{id} {

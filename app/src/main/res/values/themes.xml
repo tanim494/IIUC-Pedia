@@ -89,4 +89,21 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">24dp</item>
     </style>
+
+    <style name="Theme.IIUCPedia.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.IIUCPedia.BottomSheet</item>
+    </style>
+
+    <style name="Widget.IIUCPedia.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surfaceColor</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.IIUCPedia.BottomSheet</item>
+    </style>
+
+    <style name="ShapeAppearance.IIUCPedia.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">22dp</item>
+        <item name="cornerSizeTopRight">22dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
 </resources>

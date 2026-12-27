@@ -1,5 +1,6 @@
 package com.tanim.ccepedia;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -42,6 +43,8 @@ public class FileListFragment extends Fragment {
     private TextView emptyStateText;
     private MaterialButton shareCommunityButton;
     private MaterialButton sortButton;
+    private MaterialButton savedFilterButton;
+    private boolean showSavedOnly = false;
 
     public static FileListFragment newInstance(String semesterId, String courseId, String deptCode) {
         FileListFragment fragment = new FileListFragment();
@@ -77,6 +80,7 @@ public class FileListFragment extends Fragment {
         emptyStateText = view.findViewById(R.id.emptyStateText);
         shareCommunityButton = view.findViewById(R.id.shareCommunityButton);
         sortButton = view.findViewById(R.id.sortButton);
+        savedFilterButton = view.findViewById(R.id.savedFilterButton);
         TextView resourceHeader = view.findViewById(R.id.resourceHeaderText);
         TextView resourceSubtitle = view.findViewById(R.id.resourceSubtitleText);
 
@@ -120,6 +124,7 @@ public class FileListFragment extends Fragment {
 
         setupSearch();
         setupSortToggle();
+        setupSavedFilterToggle();
         fetchFiles();
 
         shareCommunityButton.setOnClickListener(v -> {
@@ -147,6 +152,35 @@ public class FileListFragment extends Fragment {
         sortButton.setText(mode == FileAdapter.SortMode.NEWEST_FIRST
                 ? "Newest first"
                 : "A–Z order");
+    }
+
+    /** Toggles the file list between showing all files and showing only saved (offline) files. */
+    private void setupSavedFilterToggle() {
+        updateSavedFilterLabel(false);
+        savedFilterButton.setOnClickListener(v -> {
+            showSavedOnly = !showSavedOnly;
+            adapter.setShowSavedOnly(requireContext(), showSavedOnly);
+            updateSavedFilterLabel(showSavedOnly);
+            updateEmptyState();
+        });
+    }
+
+    private void updateSavedFilterLabel(boolean active) {
+        if (active) {
+            savedFilterButton.setTextColor(getResources().getColor(R.color.Green, null));
+            savedFilterButton.setIconTintResource(R.color.Green);
+        } else {
+            savedFilterButton.setTextColor(getResources().getColor(R.color.textSecondary, null));
+            savedFilterButton.setIconTintResource(R.color.Green);
+        }
+    }
+
+    private void updateEmptyState() {
+        if (showSavedOnly && adapter.getItemCount() == 0) {
+            emptyStateText.setText("No saved files. Tap a file → download to access offline.");
+            emptyStateText.setVisibility(View.VISIBLE);
+            recyclerView.setVisibility(View.GONE);
+        }
     }
 
     private void setupSearch() {
@@ -274,6 +308,8 @@ public class FileListFragment extends Fragment {
                         .delete()
                         .addOnSuccessListener(aVoid1 -> {
                             if (!isAdded()) return;
+                            // Remove from the offline-tracker so the "saved" badge disappears.
+                            OfflineFileTracker.removeDownloaded(requireContext(), item.getFileName());
                             Toast.makeText(requireContext(), "File deleted successfully", Toast.LENGTH_SHORT).show();
                             fetchFiles();
                         })

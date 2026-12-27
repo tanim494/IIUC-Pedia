@@ -78,7 +78,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="@font/manrope_regular"
-            android:text="Browse files"
+            android:text="@string/browse_files"
             android:textColor="@color/textSecondary"
             android:textSize="12sp" />
 

@@ -22,7 +22,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/space_grotesk_bold"
-                android:text="About IIUC Pedia"
+                android:text="@string/about_iiuc_pedia"
                 android:textColor="@color/textPrimary"
                 android:textSize="24sp" />
 
@@ -31,7 +31,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:fontFamily="@font/manrope_regular"
-                android:text="Meet the developer and contributors"
+                android:text="@string/meet_the_developer_and_contributors"
                 android:textColor="@color/textSecondary"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -58,7 +58,7 @@
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="16dp"
                 android:fontFamily="@font/manrope_medium"
-                android:text="Community Contributors"
+                android:text="@string/community_contributors"
                 android:textColor="@color/textPrimary"
                 android:textSize="18sp" />
 
@@ -85,7 +85,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 app:cardBackgroundColor="?attr/colorPrimary"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="24dp"
                 app:cardElevation="3dp"
                 app:strokeWidth="0dp">
 
@@ -105,7 +105,7 @@
                             android:layout_width="46dp"
                             android:layout_height="46dp"
                             app:cardBackgroundColor="@color/invite_chip_bg"
-                            app:cardCornerRadius="14dp"
+                            app:cardCornerRadius="12dp"
                             app:cardElevation="0dp">
 
                             <ImageView
@@ -202,7 +202,7 @@
                 android:layout_marginTop="48dp"
                 android:fontFamily="@font/manrope_regular"
                 android:gravity="center"
-                android:text="App Version 1.0"
+                tools:text="@string/app_version_1_0"
                 android:textColor="@color/textSecondary"
                 android:textSize="12sp" />
 

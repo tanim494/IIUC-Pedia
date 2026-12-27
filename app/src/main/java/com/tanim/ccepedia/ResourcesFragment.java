@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,12 +26,12 @@ import java.util.Map;
 
 public class ResourcesFragment extends Fragment {
 
-    private MaterialCardView cardFacebookPage;
-    private MaterialCardView cardFacebookFemPage;
-    private MaterialCardView cardSemesterResourcesPage;
-    private MaterialCardView cardBatchWise;
-    private MaterialCardView cardBusPage;
-    private MaterialCardView cardDriveLinks;
+    private LinearLayout cardFacebookPage;
+    private LinearLayout cardFacebookFemPage;
+    private LinearLayout cardSemesterResourcesPage;
+    private LinearLayout cardBatchWise;
+    private LinearLayout cardBusPage;
+    private LinearLayout cardDriveLinks;
 
     private TextView textFacebookPage;
     private TextView textFacebookFemPage;
@@ -94,7 +95,7 @@ public class ResourcesFragment extends Fragment {
                 });
     }
 
-    private void setupLinkButton(MaterialCardView button, TextView textView, Map<String, String> data) {
+    private void setupLinkButton(View button, TextView textView, Map<String, String> data) {
         if (data != null && data.containsKey("title") && data.containsKey("url")) {
             String title = data.get("title");
             String url = data.get("url");

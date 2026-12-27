@@ -67,13 +67,27 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/savedFilterButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="36dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/saved"
+                    android:textColor="@color/textSecondary"
+                    app:icon="@drawable/ic_offline_available"
+                    app:iconGravity="textStart"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/Green" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/sortButton"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minHeight="36dp"
                     android:paddingHorizontal="12dp"
-                    android:text="Newest first"
+                    android:text="@string/newest_first"
                     android:textColor="@color/Green"
                     app:icon="@drawable/ic_sort"
                     app:iconGravity="textStart"
@@ -103,7 +117,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:fontFamily="@font/manrope_medium"
-            android:text="No files found for this course."
+            android:text="@string/no_files_found_for_this_course"
             android:textColor="@color/textSecondary"
             android:textSize="16sp"
             android:visibility="gone" />
@@ -125,7 +139,7 @@
             android:layout_gravity="bottom"
             android:layout_margin="16dp"
             android:background="@drawable/bg_button_scrim"
-            android:text="Share to Community"
+            android:text="@string/share_to_community"
             android:textColor="@color/accent_community"
             app:backgroundTint="@null"
             app:icon="@drawable/logo"

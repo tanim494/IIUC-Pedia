@@ -51,3 +51,17 @@ cloudflare-worker/.wrangler/
 .venv-migrate/
 *serviceAccount*.json
 *firebase-adminsdk*.json
+
+# --- One-off migration/repair scripts (not needed after B2 migration) ---
+scripts/
+MIGRATION.md
+
+# --- Local AI tooling / editor state ---
+.claude/
+.impeccable/
+
+# --- Worker secrets (B2 keys, Firebase, etc. — never commit) ---
+cloudflare-worker/.dev.vars
+cloudflare-worker/.dev.vars.*
+.env
+.env.*

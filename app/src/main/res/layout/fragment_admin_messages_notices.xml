@@ -16,22 +16,29 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View style="@style/CatalogueSpineRule" />
+
+                <TextView
+                    style="@style/CatalogueScreenTitle"
+                    android:text="@string/notices_title" />
+            </LinearLayout>
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/space_grotesk_bold"
-                android:text="Notifications &amp; Messages"
-                android:textColor="@color/textPrimary"
-                android:textSize="24sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:fontFamily="@font/manrope_regular"
-                android:text="Manage home screen notices and update logs"
+                android:text="@string/notices_subtitle"
                 android:textColor="@color/textSecondary"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -41,79 +48,74 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="100dp"
+        android:paddingBottom="80dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp">
+            android:paddingHorizontal="16dp">
 
-            <!-- Notices Section -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:layout_marginBottom="12dp">
+                android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    style="@style/CatalogueCapLabel"
+                    android:layout_marginTop="0dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/manrope_medium"
-                    android:text="Home Notices"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="18sp" />
+                    android:layout_width="0dp"
+                    android:text="@string/notices_home" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddNotice"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="+ Add"
-                    android:textColor="@color/textPrimary" />
+                    android:text="@string/notices_add"
+                    android:textColor="@color/primary" />
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewNotices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
+                android:layout_marginTop="4dp"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_admin_drive_link" />
 
-            <!-- Update Messages Section -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:layout_marginBottom="12dp">
+                android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    style="@style/CatalogueCapLabel"
+                    android:layout_marginTop="0dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/manrope_medium"
-                    android:text="System Updates"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="18sp" />
+                    android:layout_width="0dp"
+                    android:text="@string/notices_updates" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddMessage"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="+ Add"
-                    android:textColor="@color/textPrimary" />
+                    android:text="@string/notices_add"
+                    android:textColor="@color/primary" />
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewMessages"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:layout_marginBottom="40dp"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_admin_drive_link" />

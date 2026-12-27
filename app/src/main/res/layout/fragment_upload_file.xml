@@ -22,7 +22,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/space_grotesk_bold"
-                android:text="Contribute Resources"
+                android:text="@string/contribute_resources"
                 android:textColor="@color/textPrimary"
                 android:textSize="24sp" />
 
@@ -31,7 +31,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:fontFamily="@font/manrope_regular"
-                android:text="Help your peers by sharing useful notes and files"
+                android:text="@string/help_your_peers_by_sharing_useful_notes_and_files"
                 android:textColor="@color/textSecondary"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -140,7 +140,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:layout_marginBottom="12dp"
-                        android:text="Choose PDF File"
+                        android:text="@string/choose_pdf_file"
                         app:cornerRadius="12dp"
                         app:icon="@drawable/ic_pdf"
                         app:iconGravity="textStart"
@@ -207,7 +207,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:enabled="false"
-                android:text="Upload Now"
+                android:text="@string/upload_now"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_upload"
                 app:iconGravity="textStart"

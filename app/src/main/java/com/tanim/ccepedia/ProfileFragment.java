@@ -1,5 +1,7 @@
 package com.tanim.ccepedia;
 
+import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -48,6 +50,8 @@ public class ProfileFragment extends Fragment {
     private Uri selectedImageUri;
     private ActivityResultLauncher<Intent> imagePickerLauncher;
     private ActivityResultLauncher<String> pickImageLauncher;
+    private ActivityResultLauncher<Intent> cropLauncher;
+    private Uri pendingCropOutput;
 
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
@@ -337,13 +341,33 @@ public class ProfileFragment extends Fragment {
     }
 
     private void setupImagePicker() {
+        cropLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        String path = result.getData().getStringExtra(CropActivity.EXTRA_RESULT);
+                        if (path != null) {
+                            Uri out = Uri.fromFile(new java.io.File(path));
+                            selectedImageUri = out;
+                            uploadProfileImage(out);
+                        }
+                    }
+                });
+
         pickImageLauncher = registerForActivityResult(
                 new ActivityResultContracts.GetContent(),
                 uri -> {
-                    if (uri != null) {
+                    if (uri == null) return;
+                    Uri input;
+                    try {
+                        input = ImageCropHelper.copyForCrop(requireContext(), uri);
+                    } catch (IOException e) {
                         selectedImageUri = uri;
                         uploadProfileImage(uri);
+                        return;
                     }
+                    // The app's own cropper returns a cropped file; a square frame suits an avatar.
+                    cropLauncher.launch(CropActivity.intentFor(requireContext(), input, 512));
                 });
     }
 

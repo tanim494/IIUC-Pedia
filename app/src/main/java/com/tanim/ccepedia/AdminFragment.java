@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import com.google.android.material.card.MaterialCardView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,7 +12,7 @@ import androidx.fragment.app.Fragment;
 
 public class AdminFragment extends Fragment {
 
-    private MaterialCardView btnBatchLinks, btnDriveLinks, btnMessages, btnBusSchedule, btnAppConfig, btnUserList, btnImport;
+    private View btnBatchLinks, btnDriveLinks, btnMessages, btnBusSchedule, btnAppConfig, btnUserList;
 
     @Nullable
     @Override
@@ -24,7 +23,6 @@ public class AdminFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_admin, container, false);
 
         btnUserList = view.findViewById(R.id.btnUserList);
-        btnImport = view.findViewById(R.id.importFaculty);
         btnBatchLinks = view.findViewById(R.id.btnBatchLinks);
         btnDriveLinks = view.findViewById(R.id.btnDriveLinks);
         btnMessages = view.findViewById(R.id.btnMessages);
@@ -32,7 +30,6 @@ public class AdminFragment extends Fragment {
         btnAppConfig = view.findViewById(R.id.btnAppConfig);
 
         btnUserList.setOnClickListener(v -> replaceFragment(new AdminUserListFragment()));
-        btnImport.setOnClickListener(v -> replaceFragment(new AdminFacultyImportFragment()));
         btnBatchLinks.setOnClickListener(v -> replaceFragment(new AdminBatchLinkFragment()));
         btnDriveLinks.setOnClickListener(v -> replaceFragment(new AdminLinksFragment()));
         btnMessages.setOnClickListener(v -> replaceFragment(new ManageMessagesNoticesFragment()));

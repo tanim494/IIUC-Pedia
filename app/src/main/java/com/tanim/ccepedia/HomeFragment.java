@@ -85,7 +85,7 @@ public class HomeFragment extends Fragment {
     // Unread-count pill on the community card; refreshed in onResume.
     private TextView communityUnreadBadge;
     // The community card + its icon chip and subtitle: the whole row lights up when unread > 0.
-    private MaterialCardView communityCard;
+    private LinearLayout communityCard;
     private ImageView communityIcon;
     private TextView communitySubtitle;
     // Continuous "breathing" pulse on the icon chip while unread > 0; cancelled when caught up / paused.
@@ -192,29 +192,31 @@ public class HomeFragment extends Fragment {
         
         TextView resTitle = v.findViewById(R.id.tv_res_title);
         String currentSemester = UserData.getInstance().getSemester();
-        
+        if (currentSemester == null || currentSemester.trim().isEmpty()) currentSemester = "1";
+        final String semesterKey = currentSemester;
+
         String semesterDisplay;
-        if (currentSemester.equalsIgnoreCase("Outgoing")) {
+        if (semesterKey.equalsIgnoreCase("Outgoing")) {
             semesterDisplay = "8th Semester Resources";
         } else {
             String suffix;
             try {
-                int sem = Integer.parseInt(currentSemester);
+                int sem = Integer.parseInt(semesterKey);
                 if (sem == 1) suffix = "st";
                 else if (sem == 2) suffix = "nd";
                 else if (sem == 3) suffix = "rd";
                 else suffix = "th";
                 semesterDisplay = sem + suffix + " Semester Resources";
             } catch (Exception e) {
-                semesterDisplay = currentSemester + " Semester Resources";
+                semesterDisplay = semesterKey + " Semester Resources";
             }
         }
         resTitle.setText(semesterDisplay);
 
         final String resourceLabel = semesterDisplay;
         v.findViewById(R.id.card_resources).setOnClickListener(view -> {
-            String semesterId = currentSemester.equalsIgnoreCase("Outgoing") ? "semester_8" : "semester_" + currentSemester;
-            AnalyticsHelper.logResourceAccess("semester_resources", resourceLabel, currentSemester);
+            String semesterId = semesterKey.equalsIgnoreCase("Outgoing") ? "semester_8" : "semester_" + semesterKey;
+            AnalyticsHelper.logResourceAccess("semester_resources", resourceLabel, semesterKey);
             openCourseListFragment(semesterId);
         });
 
@@ -1346,7 +1348,7 @@ public class HomeFragment extends Fragment {
         Context ctx = getContext();
         if (ctx == null) return;
         if (communityCard != null) {
-            communityCard.setStrokeColor(ContextCompat.getColor(ctx, R.color.accent_community));
+            communityCard.setBackgroundColor(ContextCompat.getColor(ctx, R.color.accent_community_soft));
         }
         if (communityIcon != null) {
             communityIcon.setBackgroundTintList(
@@ -1406,7 +1408,7 @@ public class HomeFragment extends Fragment {
         Context ctx = getContext();
         if (ctx == null) return;
         if (communityCard != null) {
-            communityCard.setStrokeColor(ContextCompat.getColor(ctx, R.color.dividerColor));
+            communityCard.setBackgroundResource(android.R.color.transparent);
         }
         if (communityIcon != null) {
             communityIcon.setBackgroundTintList(

@@ -10,6 +10,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -17,17 +19,53 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 
-public class UserListAdapter extends RecyclerView.Adapter<UserListAdapter.UserViewHolder> {
+public class UserListAdapter extends ListAdapter<UserListModel, UserListAdapter.UserViewHolder> {
 
     private final Context context;
-    private final List<UserListModel> userList;
 
-    public UserListAdapter(Context context, List<UserListModel> userList) {
+    /** One formatter for the whole list; allocating per row was part of the search jank. */
+    private static final SimpleDateFormat LAST_SEEN_FORMAT =
+            new SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault());
+
+    /**
+     * Two users are the same row when their identity fields match, and the same content when
+     * every visible field matches. Filtering and refreshes then only rebind the rows that
+     * actually changed instead of the whole visible window.
+     */
+    private static final DiffUtil.ItemCallback<UserListModel> DIFF = new DiffUtil.ItemCallback<UserListModel>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull UserListModel a, @NonNull UserListModel b) {
+            String idA = a.getStudentId() != null ? a.getStudentId() : a.getEmail();
+            String idB = b.getStudentId() != null ? b.getStudentId() : b.getEmail();
+            return idA != null && idA.equals(idB);
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull UserListModel a, @NonNull UserListModel b) {
+            return eq(a.getName(), b.getName())
+                    && eq(a.getStudentId(), b.getStudentId())
+                    && eq(a.getEmail(), b.getEmail())
+                    && eq(a.getPhone(), b.getPhone())
+                    && eq(a.getSemester(), b.getSemester())
+                    && eq(a.getGender(), b.getGender())
+                    && eq(a.getRole(), b.getRole())
+                    && eq(a.getDepartmentName(), b.getDepartmentName())
+                    && eq(a.getPhotoUrl(), b.getPhotoUrl())
+                    && eq(a.getAppVersion(), b.getAppVersion())
+                    && (a.getLastLoggedIn() == null ? b.getLastLoggedIn() == null
+                        : b.getLastLoggedIn() != null && a.getLastLoggedIn().getTime() == b.getLastLoggedIn().getTime());
+        }
+
+        private boolean eq(String a, String b) {
+            return a == null ? b == null : a.equals(b);
+        }
+    };
+
+    public UserListAdapter(Context context) {
+        super(DIFF);
         this.context = context;
-        this.userList = userList;
     }
 
     @NonNull
@@ -39,7 +77,7 @@ public class UserListAdapter extends RecyclerView.Adapter<UserListAdapter.UserVi
 
     @Override
     public void onBindViewHolder(@NonNull UserViewHolder holder, int position) {
-        UserListModel user = userList.get(position);
+        UserListModel user = getItem(position);
 
         // Show the uploader's profile photo when one is set; otherwise fall back to the placeholder
         // glyph beneath. Clearing on the empty branch resets recycled rows so a prior row's photo
@@ -81,8 +119,10 @@ public class UserListAdapter extends RecyclerView.Adapter<UserListAdapter.UserVi
 
         Date lastLoggedIn = user.getLastLoggedIn();
         if (lastLoggedIn != null) {
-            SimpleDateFormat formatter = new SimpleDateFormat("MMM dd, hh:mm a", Locale.getDefault());
-            String formattedDate = formatter.format(lastLoggedIn);
+            String formattedDate;
+            synchronized (LAST_SEEN_FORMAT) {
+                formattedDate = LAST_SEEN_FORMAT.format(lastLoggedIn);
+            }
             holder.tvLastLoggedIn.setText("Last Seen: " + formattedDate);
         } else {
             holder.tvLastLoggedIn.setText("Last Seen: Unavailable");
@@ -97,11 +137,6 @@ public class UserListAdapter extends RecyclerView.Adapter<UserListAdapter.UserVi
         }
 
         holder.itemView.setOnClickListener(v -> showRoleChangeDialog(user));
-    }
-
-    @Override
-    public int getItemCount() {
-        return userList.size();
     }
 
     private void showRoleChangeDialog(UserListModel user) {
@@ -127,8 +162,9 @@ public class UserListAdapter extends RecyclerView.Adapter<UserListAdapter.UserVi
                                     .document(docId)
                                     .update("role", selectedRole)
                                     .addOnSuccessListener(unused -> {
+                                        int index = indexOf(user);
                                         user.setRole(selectedRole);
-                                        notifyDataSetChanged();
+                                        if (index >= 0) notifyItemChanged(index);
                                     })
                                     .addOnFailureListener(e -> {
                                     });
@@ -141,6 +177,14 @@ public class UserListAdapter extends RecyclerView.Adapter<UserListAdapter.UserVi
         });
         builder.setNegativeButton("Cancel", null);
         builder.show();
+    }
+
+    /** Index of a user in the current list, or -1 when it was filtered out meanwhile. */
+    private int indexOf(UserListModel user) {
+        for (int i = 0; i < getItemCount(); i++) {
+            if (DIFF.areItemsTheSame(getItem(i), user)) return i;
+        }
+        return -1;
     }
 
     private int getRolePosition(String role, String[] roles) {

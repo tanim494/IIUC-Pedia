@@ -1,0 +1,17 @@
+name = "iiuc-pedia-storage"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "cce-pedia-5284c"
+# Set these to match your Backblaze B2 bucket & S3 endpoint, e.g.:
+# B2_ENDPOINT = "s3.us-west-004.backblazeb2.com"
+# B2_REGION = "us-west-004"
+# B2_BUCKET = "iiuc-pedia-files"
+B2_ENDPOINT = "s3.eu-central-003.backblazeb2.com"
+B2_REGION = "eu-central-003"
+B2_BUCKET = "iiuc-pedia-storage"
+
+# Secrets to set via `npx wrangler secret put`:
+# - B2_KEY_ID
+# - B2_APP_KEY

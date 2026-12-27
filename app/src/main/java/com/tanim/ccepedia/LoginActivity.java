@@ -7,13 +7,24 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -30,14 +41,19 @@ public class LoginActivity extends AppCompatActivity {
     private TextInputLayout passwordField;
 
     private Button loginButton, resetPasswordButton;
+    private MaterialButton googleSignInButton;
     private TextView registerTextView, forgotPasswordTextView;
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
+
+    private GoogleSignInClient googleSignInClient;
+    private ActivityResultLauncher<Intent> googleSignInLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        applySpineStatusBar();
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
@@ -50,8 +66,50 @@ public class LoginActivity extends AppCompatActivity {
 
         loginButton = findViewById(R.id.loginButton);
         resetPasswordButton = findViewById(R.id.resetPasswordButton);
+        googleSignInButton = findViewById(R.id.googleSignInButton);
         registerTextView = findViewById(R.id.registerTextView);
         forgotPasswordTextView = findViewById(R.id.forgotPasswordTextView);
+
+        // Google Sign-In: request id token + email + profile so we can match the user
+        // to their existing Firestore document (keyed by Firebase uid).
+        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(getString(R.string.default_web_client_id))
+                .requestEmail()
+                .build();
+        googleSignInClient = GoogleSignIn.getClient(this, gso);
+
+        googleSignInLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    Intent data = result.getData();
+                    if (data == null) return;
+                    try {
+                        GoogleSignInAccount account = GoogleSignIn
+                                .getSignedInAccountFromIntent(data)
+                                .getResult(ApiException.class);
+                        if (account != null && account.getIdToken() != null) {
+                            firebaseAuthWithGoogle(account.getIdToken());
+                        } else {
+                            showAlert("Google Sign-In failed. Please try again.");
+                            googleSignInButton.setEnabled(true);
+                        }
+                    } catch (ApiException e) {
+                        googleSignInButton.setEnabled(true);
+                        int statusCode = e.getStatusCode();
+                        // 12501 = SIGN_IN_REQUIRED (picker cancelled or nothing selected) — silent.
+                        // Only alert for genuine failures (network error = 7, internal = 13, unknown).
+                        if (statusCode != 12501 && statusCode != CommonStatusCodes.SUCCESS
+                                && statusCode != CommonStatusCodes.NETWORK_ERROR) {
+                            showAlert("Google Sign-In failed. Please try again.");
+                        }
+                    }
+                });
+
+        googleSignInButton.setOnClickListener(v -> {
+            googleSignInButton.setEnabled(false);
+            signOutStaleGoogleAccount();
+            googleSignInLauncher.launch(googleSignInClient.getSignInIntent());
+        });
 
         loginButton.setOnClickListener(v -> {
             String email = emailEditText.getText().toString().trim();
@@ -76,6 +134,62 @@ public class LoginActivity extends AppCompatActivity {
                 resetPassword(email);
             }
         });
+    }
+
+    /**
+     * If the user previously signed in with a Google account (via this app) but is now
+     * back at login, sign out of Google so the picker shows all accounts again instead
+     * of silently re-selecting the last one. Firebase session is untouched.
+     */
+    private void signOutStaleGoogleAccount() {
+        if (GoogleSignIn.getLastSignedInAccount(this) != null) {
+            googleSignInClient.signOut().addOnCompleteListener(task -> { });
+        }
+    }
+
+    private void firebaseAuthWithGoogle(String idToken) {
+        AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
+        mAuth.signInWithCredential(credential)
+                .addOnCompleteListener(this, task -> {
+                    if (task.isSuccessful()) {
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        if (user == null) {
+                            showAlert("Google Sign-In failed. Please try again.");
+                            googleSignInButton.setEnabled(true);
+                            return;
+                        }
+                        AnalyticsHelper.logLogin("google");
+                        db.collection("users").document(user.getUid()).get()
+                                .addOnSuccessListener(this::handleGoogleUserDocument)
+                                .addOnFailureListener(e -> {
+                                    showAlert("Failed to fetch user data");
+                                    googleSignInButton.setEnabled(true);
+                                });
+                    } else {
+                        showAlert("Google Sign-In failed. Please try again.");
+                        googleSignInButton.setEnabled(true);
+                    }
+                });
+    }
+
+    /**
+     * After Google auth: existing users log straight in. First-time Google users have
+     * no Firestore doc yet, so send them to registration with their email/name
+     * pre-filled to finish their profile (department, semester, student id, ...).
+     */
+    private void handleGoogleUserDocument(DocumentSnapshot snapshot) {
+        if (snapshot.exists()) {
+            handleUserDocument(snapshot);
+            return;
+        }
+        FirebaseUser user = mAuth.getCurrentUser();
+        Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
+        if (user != null) {
+            intent.putExtra(RegisterActivity.EXTRA_GOOGLE_EMAIL, user.getEmail());
+            intent.putExtra(RegisterActivity.EXTRA_GOOGLE_NAME, user.getDisplayName());
+        }
+        startActivity(intent);
+        finish();
     }
 
     private void updateLastLoggedIn() {
@@ -181,15 +295,26 @@ public class LoginActivity extends AppCompatActivity {
                                         });
 
                             } else {
-                                user.sendEmailVerification()
-                                        .addOnSuccessListener(aVoid -> {
-                                            showAlert("Email not verified. A verification email has been sent.");
+                                // Give the user a way out: resend the link, or sign out so they
+                                // can register with a different address.
+                                new AlertDialog.Builder(this)
+                                        .setTitle("Email not verified")
+                                        .setMessage("Please verify " + user.getEmail()
+                                                + " before signing in. Check your inbox for the link we sent when you registered.")
+                                        .setPositiveButton("Resend link", (d, w) -> {
+                                            user.sendEmailVerification()
+                                                    .addOnSuccessListener(aVoid ->
+                                                            showAlert("Verification email sent. Check your inbox."))
+                                                    .addOnFailureListener(e ->
+                                                            showAlert("Failed to resend verification email. Please try again."))
+                                                    .addOnCompleteListener(t -> loginButton.setEnabled(true));
+                                        })
+                                        .setNegativeButton("Cancel", (d, w) -> {
+                                            mAuth.signOut();
                                             loginButton.setEnabled(true);
                                         })
-                                        .addOnFailureListener(e -> {
-                                            showAlert("Failed to resend verification email. Please try again.");
-                                            loginButton.setEnabled(true);
-                                        });
+                                        .setOnCancelListener(d -> loginButton.setEnabled(true))
+                                        .show();
                             }
                         } else {
                             loginButton.setEnabled(true);
@@ -224,6 +349,8 @@ public class LoginActivity extends AppCompatActivity {
         emailField.setVisibility(View.VISIBLE);
         passwordField.setVisibility(View.VISIBLE);
 
+        googleSignInButton.setVisibility(View.VISIBLE);
+
         registerTextView.setVisibility(View.VISIBLE);
         forgotPasswordTextView.setVisibility(View.VISIBLE);
         forgotPasswordTextView.setText("Forgot Password?");
@@ -232,6 +359,7 @@ public class LoginActivity extends AppCompatActivity {
     private void showResetPasswordView() {
         passwordField.setVisibility(View.GONE);
         loginButton.setVisibility(View.GONE);
+        googleSignInButton.setVisibility(View.GONE);
 
         resetPasswordButton.setVisibility(View.VISIBLE);
 
@@ -247,15 +375,27 @@ public class LoginActivity extends AppCompatActivity {
             showAlert("Please enter your email");
             return;
         }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showAlert("Please enter a valid email address");
+            return;
+        }
 
         mAuth.sendPasswordResetEmail(email)
                 .addOnCompleteListener(resetTask -> {
                     if (resetTask.isSuccessful()) {
                         showAlert("If this email is registered, a password reset link has been sent.");
-
                         showLoginView();
                     } else {
-                        showAlert("Failed to send reset email. Please check the email address.");
+                        // Surface the real reason: malformed address, too many requests, or
+                        // no network all look different to the user.
+                        Exception ex = resetTask.getException();
+                        String message;
+                        if (ex instanceof com.google.firebase.auth.FirebaseAuthInvalidCredentialsException) {
+                            message = "That email address looks invalid. Please check it and try again.";
+                        } else {
+                            message = "Could not send the reset email. Check your connection and try again.";
+                        }
+                        showAlert(message);
                     }
                 });
     }
@@ -263,5 +403,13 @@ public class LoginActivity extends AppCompatActivity {
     private void goToRegister() {
         Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
         startActivity(intent);
+    }
+
+    /** Paints the system status bar to match the catalogue spine band behind it. */
+    private void applySpineStatusBar() {
+        getWindow().setStatusBarColor(androidx.core.content.ContextCompat.getColor(this, R.color.header_band));
+        androidx.core.view.WindowInsetsControllerCompat controller =
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(false);
     }
 }

@@ -11,325 +11,296 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="28dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="3dp"
+                android:layout_height="26dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_spine_rule" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/space_grotesk_bold"
+                android:text="@string/admin_title"
+                android:textColor="@color/textPrimary"
+                android:textSize="24sp" />
+        </LinearLayout>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/space_grotesk_bold"
-            android:text="Admin Control Panel"
-            android:textColor="@color/textPrimary"
-            android:textSize="24sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="24dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="20dp"
             android:fontFamily="@font/manrope_regular"
-            android:text="System-wide management and resources"
+            android:text="@string/admin_subtitle"
             android:textColor="@color/textSecondary"
             android:textSize="14sp" />
 
-        <!-- Bento Grid for Admin Actions -->
-        <GridLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:columnCount="2"
-            android:alignmentMode="alignMargins"
-            android:columnOrderPreserved="false">
+        <!-- People -->
+        <TextView
+            style="@style/CatalogueCapLabel"
+            android:text="@string/admin_section_people" />
 
-            <!-- Manage Users -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnUserList"
-                android:layout_width="0dp"
-                android:layout_height="120dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="12dp">
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_profile"
-                        app:tint="@color/Blue"
-                        android:padding="6dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/BlueLight"
-                        android:layout_marginBottom="8dp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Manage Users"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:textColor="@color/textPrimary"
-                        android:gravity="center"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            style="@style/CatalogueSheet">
 
-            <!-- Import Faculty -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/importFaculty"
-                android:layout_width="0dp"
-                android:layout_height="120dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="12dp">
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_department"
-                        app:tint="@color/textSecondary"
-                        android:padding="6dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="?attr/colorSurfaceVariant"
-                        android:layout_marginBottom="8dp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Import Faculty"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:textColor="@color/textPrimary"
-                        android:gravity="center"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Batch Links -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnBatchLinks"
-                android:layout_width="0dp"
-                android:layout_height="120dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="12dp">
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_batch"
-                        app:tint="@color/accent_resources"
-                        android:padding="6dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/accent_resources_soft"
-                        android:layout_marginBottom="8dp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Batch Resources"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:textColor="@color/textPrimary"
-                        android:gravity="center"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Drive Links -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnDriveLinks"
-                android:layout_width="0dp"
-                android:layout_height="120dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="12dp">
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_link"
-                        app:tint="@color/accent_community"
-                        android:padding="6dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/accent_community_soft"
-                        android:layout_marginBottom="8dp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="External Links"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:textColor="@color/textPrimary"
-                        android:gravity="center"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Messages / Notices -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnMessages"
-                android:layout_width="0dp"
-                android:layout_height="120dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="12dp">
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_notification"
-                        app:tint="@color/orange"
-                        android:padding="6dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/orange_soft"
-                        android:layout_marginBottom="8dp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Notices"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:textColor="@color/textPrimary"
-                        android:gravity="center"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Bus Schedule -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnBusSchedule"
-                android:layout_width="0dp"
-                android:layout_height="120dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="12dp">
-                    <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@drawable/ic_bus"
-                        app:tint="@color/accent_schedule"
-                        android:padding="6dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/accent_schedule_soft"
-                        android:layout_marginBottom="8dp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Bus Schedule"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:textColor="@color/textPrimary"
-                        android:gravity="center"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- App Configuration (Wide Card) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnAppConfig"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="80dp"
-                android:layout_columnSpan="2"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical"
-                    android:background="@color/surfaceColor">
+                    android:id="@+id/btnUserList"
+                    style="@style/CatalogueRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
                     <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/ic_semester"
-                        app:tint="@color/accent_ai"
-                        android:padding="8dp"
-                        android:background="@drawable/bg_circle"
-                        android:backgroundTint="@color/accent_ai_soft"
-                        android:layout_marginEnd="16dp"/>
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_community_soft"
+                        android:contentDescription="@string/admin_manage_users"
+                        android:src="@drawable/ic_profile"
+                        app:tint="@color/accent_community" />
+
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical">
+
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="App Configuration"
-                            android:textSize="16sp"
-                            android:fontFamily="@font/manrope_medium"
-                            android:textColor="@color/textPrimary"/>
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/admin_manage_users" />
+
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="System settings and links"
-                            android:textSize="12sp"
-                            android:textColor="@color/textSecondary"/>
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/admin_manage_users_sub" />
                     </LinearLayout>
+
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/CatalogueRowChevron"
+                        android:contentDescription="@null"
                         android:src="@drawable/ic_right"
                         app:tint="@color/textSecondary" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-        </GridLayout>
+                <View style="@style/CatalogueRule" />
+
+                <LinearLayout
+                    android:id="@+id/btnMessages"
+                    style="@style/CatalogueRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/orange_soft"
+                        android:contentDescription="@string/admin_notices"
+                        android:src="@drawable/ic_notification"
+                        app:tint="@color/orange" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/admin_notices" />
+
+                        <TextView
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/admin_notices_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/CatalogueRowChevron"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Content -->
+        <TextView
+            style="@style/CatalogueCapLabel"
+            android:text="@string/admin_section_content" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/CatalogueSheet">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/btnBatchLinks"
+                    style="@style/CatalogueRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_resources_soft"
+                        android:contentDescription="@string/admin_batch_links"
+                        android:src="@drawable/ic_batch"
+                        app:tint="@color/accent_resources" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/admin_batch_links" />
+
+                        <TextView
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/admin_batch_links_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/CatalogueRowChevron"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
+
+                <View style="@style/CatalogueRule" />
+
+                <LinearLayout
+                    android:id="@+id/btnDriveLinks"
+                    style="@style/CatalogueRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/BlueLight"
+                        android:contentDescription="@string/admin_external_links"
+                        android:src="@drawable/ic_link"
+                        app:tint="@color/Blue" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/admin_external_links" />
+
+                        <TextView
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/admin_external_links_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/CatalogueRowChevron"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
+
+                <View style="@style/CatalogueRule" />
+
+                <LinearLayout
+                    android:id="@+id/btnBusSchedule"
+                    style="@style/CatalogueRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_schedule_soft"
+                        android:contentDescription="@string/admin_bus_schedule"
+                        android:src="@drawable/ic_bus"
+                        app:tint="@color/accent_schedule" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/admin_bus_schedule" />
+
+                        <TextView
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/admin_bus_schedule_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/CatalogueRowChevron"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- System -->
+        <TextView
+            style="@style/CatalogueCapLabel"
+            android:text="@string/admin_section_system" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/CatalogueSheet">
+
+            <LinearLayout
+                android:id="@+id/btnAppConfig"
+                style="@style/CatalogueRow"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    style="@style/CatalogueRowIcon"
+                    android:backgroundTint="@color/accent_ai_soft"
+                    android:contentDescription="@string/admin_app_config"
+                    android:src="@drawable/ic_semester"
+                    app:tint="@color/accent_ai" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/CatalogueRowTitle"
+                        android:text="@string/admin_app_config" />
+
+                    <TextView
+                        style="@style/CatalogueRowSubtitle"
+                        android:text="@string/admin_app_config_sub" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/CatalogueRowChevron"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_right"
+                    app:tint="@color/textSecondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

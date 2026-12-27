@@ -22,7 +22,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/space_grotesk_bold"
-                android:text="Batch Resources"
+                android:text="@string/batch_resources"
                 android:textColor="@color/textPrimary"
                 android:textSize="24sp" />
 
@@ -32,7 +32,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="16dp"
                 android:fontFamily="@font/manrope_regular"
-                android:text="Shared collections specifically for your batch"
+                android:text="@string/shared_collections_specifically_for_your_batch"
                 android:textColor="@color/textSecondary"
                 android:textSize="14sp" />
 
@@ -79,7 +79,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:fontFamily="@font/manrope_medium"
-            android:text="No resources found."
+            android:text="@string/no_resources_found"
             android:textColor="@color/textSecondary"
             android:textSize="16sp"
             android:visibility="gone" />

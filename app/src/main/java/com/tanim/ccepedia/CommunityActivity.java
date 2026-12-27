@@ -1,6 +1,15 @@
 package com.tanim.ccepedia;
 
 import android.os.Bundle;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.provider.MediaStore;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -21,6 +30,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.appcompat.widget.SearchView;
+import android.view.Menu;
+import android.view.MenuItem;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -63,10 +75,22 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
     private RecyclerView recyclerView;
     private CommunityChatAdapter chatAdapter;
     private final List<CommunityMessage> messageList = new ArrayList<>();
+    // What the adapter actually shows. Normally the same as messageList; while a search is
+    // active it holds only the matching messages, so the chat visibly filters like WhatsApp.
+    private final List<CommunityMessage> displayedMessages = new ArrayList<>();
     private LinearLayoutManager layoutManager;
 
     private EditText messageEditText;
     private FloatingActionButton sendButton;
+
+    // Device attachments: image (cropped before upload) or PDF, stored on the same B2 bucket
+    // as the rest of the app's files and linked to the message via CommunityShare fields.
+    private View attachButton;
+    private Uri pendingCropInput;
+    private Uri pendingCropOutput;
+    private ActivityResultLauncher<Intent> imagePickerLauncher;
+    private ActivityResultLauncher<Intent> pdfPickerLauncher;
+    private ActivityResultLauncher<Intent> cropLauncher;
 
     // Reply composition — non-null while the user is composing a reply to a specific message.
     private CommunityMessage replyingTo;
@@ -99,6 +123,12 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
     // chat back to 50 and throw away everything the user scrolled up to read.
     private final List<CommunityMessage> olderMessagesCache = new ArrayList<>();
 
+    // Live search over what is already loaded. No Firestore reads: it only filters messageList,
+    // so it costs nothing at class scale.
+    private SearchView chatSearchView;
+    private String activeSearchQuery = "";
+    private TextView tvSearchEmpty;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -117,6 +147,7 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
         recyclerView = findViewById(R.id.communityChatRecyclerView);
         messageEditText = findViewById(R.id.communityMessageEditText);
         sendButton = findViewById(R.id.communitySendButton);
+        tvSearchEmpty = findViewById(R.id.tvSearchEmpty);
 
         replyPreviewContainer = findViewById(R.id.replyPreviewContainer);
         replyPreviewName = findViewById(R.id.replyPreviewName);
@@ -128,7 +159,7 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
         layoutManager.setStackFromEnd(true);
         recyclerView.setLayoutManager(layoutManager);
 
-        chatAdapter = new CommunityChatAdapter(messageList, currentStudentId, this);
+        chatAdapter = new CommunityChatAdapter(displayedMessages, currentStudentId, this);
         recyclerView.setAdapter(chatAdapter);
         attachSwipeToReply();
 
@@ -137,6 +168,9 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
 
         setupMentionAutocomplete();
 
+        attachButton = findViewById(R.id.communityAttachButton);
+        attachButton.setOnClickListener(v -> showAttachmentChooser());
+        registerAttachmentLaunchers();
         sendButton.setOnClickListener(v -> sendMessage());
         messageEditText.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
@@ -166,6 +200,104 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
     }
 
     @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_community_search, menu);
+        MenuItem item = menu.findItem(R.id.action_search_chat);
+        if (item != null) {
+            chatSearchView = (SearchView) item.getActionView();
+            if (chatSearchView != null) {
+                chatSearchView.setQueryHint(getString(R.string.community_search_hint));
+                chatSearchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+                    @Override
+                    public boolean onQueryTextSubmit(String query) {
+                        applySearchFilter(query);
+                        chatSearchView.clearFocus();
+                        return true;
+                    }
+
+                    @Override
+                    public boolean onQueryTextChange(String newText) {
+                        // Filter as you type, like WhatsApp: the chat shows only matches until
+                        // the query is cleared or the search is closed.
+                        applySearchFilter(newText);
+                        return true;
+                    }
+                });
+                chatSearchView.setOnCloseListener(() -> {
+                    applySearchFilter("");
+                    return false;
+                });
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Filters the loaded history by message text, attachment title and sender name,
+     * case-insensitive. Empty query restores the full chat. Like WhatsApp, the list itself is
+     * replaced by the matches and the counter rides in the search box.
+     */
+    private void applySearchFilter(String rawQuery) {
+        String query = rawQuery == null ? "" : rawQuery.trim().toLowerCase(Locale.getDefault());
+        activeSearchQuery = query;
+        submitDisplayedMessages(messageList, false);
+
+        if (tvSearchEmpty != null) {
+            if (query.isEmpty()) {
+                tvSearchEmpty.setVisibility(View.GONE);
+            } else if (displayedMessages.isEmpty()) {
+                tvSearchEmpty.setVisibility(View.VISIBLE);
+                tvSearchEmpty.setText(getString(R.string.community_search_empty, query));
+            } else {
+                tvSearchEmpty.setVisibility(View.VISIBLE);
+                tvSearchEmpty.setText(getResources().getQuantityString(
+                        R.plurals.community_search_count, displayedMessages.size(), displayedMessages.size()));
+            }
+        }
+    }
+
+    /** Case-insensitive match across the fields a reader would search by. */
+    private boolean matchesSearch(CommunityMessage message, String query) {
+        if (message == null) return false;
+        String text = message.getMessageText();
+        if (text != null && text.toLowerCase(Locale.getDefault()).contains(query)) return true;
+        String title = message.getAttachmentTitle();
+        if (title != null && title.toLowerCase(Locale.getDefault()).contains(query)) return true;
+        String name = message.getUserName();
+        return name != null && name.toLowerCase(Locale.getDefault()).contains(query);
+    }
+
+    /**
+     * Single entry point for what the chat shows. Keeps messageList as the canonical loaded set
+     * (used by pagination, dedupe and reply lookup) and derives the displayed list from it.
+     */
+    private void submitDisplayedMessages(List<CommunityMessage> canonical, boolean scrollToEnd) {
+        if (canonical != messageList) {
+            messageList.clear();
+            messageList.addAll(canonical);
+        }
+
+        List<CommunityMessage> next = new ArrayList<>();
+        if (activeSearchQuery.isEmpty()) {
+            next.addAll(messageList);
+        } else {
+            for (CommunityMessage m : messageList) {
+                if (matchesSearch(m, activeSearchQuery)) next.add(m);
+            }
+        }
+
+        boolean wasAtBottom = isNearBottom();
+        chatAdapter.submitMessages(new ArrayList<>(next));
+        if (scrollToEnd && wasAtBottom && !displayedMessages.isEmpty()) {
+            recyclerView.scrollToPosition(displayedMessages.size() - 1);
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    @Override
     public void onReplyToMessage(CommunityMessage message) {
         showReplyPreview(message);
     }
@@ -186,6 +318,8 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
             Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show();
             return;
         }
+        // Images use the same in-app viewer as PDFs: nothing leaves the app to the system gallery,
+        // and download / share stay explicit actions from this screen.
         // Reuse the MainActivity instance already below us in this task: CLEAR_TOP | SINGLE_TOP
         // clears the chat off the stack and delivers the resource to MainActivity.onNewIntent(),
         // which shows it in the middle container just like a normally-opened resource.
@@ -238,6 +372,7 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                                             Objects.equals(m.getUserStudentId(), message.getUserStudentId())
                                                     && m.getTimestamp() != null
                                                     && m.getTimestamp().equals(message.getTimestamp()));
+                                    deleteOwnedAttachment(message);
                                     Toast.makeText(this, "Message deleted.", Toast.LENGTH_SHORT).show();
                                 })
                                 .addOnFailureListener(e -> {
@@ -342,8 +477,8 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                 if (replyTriggered) {
                     replyTriggered = false;
                     int pos = vh.getBindingAdapterPosition();
-                    if (pos != RecyclerView.NO_POSITION && pos < messageList.size()) {
-                        onReplyToMessage(messageList.get(pos));
+                    if (pos != RecyclerView.NO_POSITION && pos < displayedMessages.size()) {
+                        onReplyToMessage(displayedMessages.get(pos));
                     }
                 }
             }
@@ -406,7 +541,7 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
     private void showMessageActions(CommunityMessage message) {
         List<String> items = new ArrayList<>();
         items.add(getString(R.string.msg_action_reply));
-        items.add(getString(R.string.msg_action_copy));
+        items.add(getString(R.string.share_action_copy));
         if (canCurrentUserDelete(message)) {
             items.add(getString(R.string.msg_action_delete));
         }
@@ -417,7 +552,7 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                     String choice = items.get(which);
                     if (choice.equals(getString(R.string.msg_action_reply))) {
                         showReplyPreview(message);
-                    } else if (choice.equals(getString(R.string.msg_action_copy))) {
+                    } else if (choice.equals(getString(R.string.share_action_copy))) {
                         copyToClipboard(message);
                     } else if (choice.equals(getString(R.string.msg_action_delete))) {
                         showDeleteDialog(message);
@@ -460,9 +595,7 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                         }
 
                         if (!merged.isEmpty()) {
-                            boolean wasAtBottom = isNearBottom();
-                            chatAdapter.submitMessages(merged);
-                            if (wasAtBottom) recyclerView.scrollToPosition(messageList.size() - 1);
+                            submitDisplayedMessages(merged, true);
                         }
                     }
                     isLoading = false;
@@ -475,9 +608,9 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
      * scrolled up reading history.
      */
     private boolean isNearBottom() {
-        if (messageList.isEmpty()) return true;
+        if (displayedMessages.isEmpty()) return true;
         int last = layoutManager.findLastVisibleItemPosition();
-        return last == RecyclerView.NO_POSITION || last >= messageList.size() - 2;
+        return last == RecyclerView.NO_POSITION || last >= displayedMessages.size() - 2;
     }
 
     private void loadMoreMessages() {
@@ -512,7 +645,7 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
 
                         List<CommunityMessage> combined = new ArrayList<>(olderMessagesCache);
                         combined.addAll(messageList);
-                        chatAdapter.submitMessages(combined);
+                        submitDisplayedMessages(combined, false);
                     }
                     isLoading = false;
                     // Only a full page means more may exist; a short page (or an empty one) is the
@@ -750,5 +883,152 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                     .putLong(lastSeenKey(currentStudentId), System.currentTimeMillis())
                     .apply();
         }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Device attachments (image with crop, PDF)
+    // ---------------------------------------------------------------------------------------------
+
+    private void registerAttachmentLaunchers() {
+        imagePickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                    Uri picked = result.getData().getData();
+                    if (picked == null) return;
+                    // Copy into our cache first: the photo-picker Uri cannot be handed to the
+                    // system crop activity directly (SecurityException on some devices).
+                    try {
+                        launchCrop(ImageCropHelper.copyForCrop(this, picked), 1024);
+                    } catch (IOException e) {
+                        uploadAttachment(picked, ImageCropHelper.mimeOf(picked), ".jpg", "community_images/");
+                    }
+                });
+
+        pdfPickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                    Uri picked = result.getData().getData();
+                    if (picked == null) return;
+                    uploadAttachment(picked, "application/pdf", ".pdf", "community_pdfs/");
+                });
+
+        cropLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        String path = result.getData().getStringExtra(CropActivity.EXTRA_RESULT);
+                        if (path != null) {
+                            Uri out = Uri.fromFile(new java.io.File(path));
+                            uploadAttachment(out, "image/jpeg", ".jpg", "community_images/");
+                        }
+                    }
+                    pendingCropInput = null;
+                });
+    }
+
+    private void showAttachmentChooser() {
+        String[] options = {getString(R.string.attachment_image), getString(R.string.attachment_pdf)};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.attachment_paperclip)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) pickFromDevice("image/*");
+                    else pickFromDevice("application/pdf");
+                })
+                .show();
+    }
+
+    private void pickFromDevice(String mime) {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType(mime);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        Intent chooser = Intent.createChooser(intent, getString(R.string.attachment_paperclip));
+        if ("image/*".equals(mime)) imagePickerLauncher.launch(chooser);
+        else pdfPickerLauncher.launch(chooser);
+    }
+
+    /** Opens the app's own crop screen, which returns a cropped file path. */
+    private void launchCrop(Uri input, int size) {
+        pendingCropInput = input;
+        cropLauncher.launch(CropActivity.intentFor(this, input, size));
+    }
+
+    /** Uploads the attachment to B2, then writes a normal chat message carrying its metadata. */
+    private void uploadAttachment(Uri uri, String contentType, String ext, String folder) {
+        String uid = currentStudentId != null ? currentStudentId : "unknown";
+        String storagePath = folder + uid + "_" + System.currentTimeMillis() + ext;
+        Toast.makeText(this, R.string.attachment_uploading, Toast.LENGTH_SHORT).show();
+
+        B2StorageClient.uploadUri(this, uri, storagePath, contentType, new B2StorageClient.UploadCallback() {
+            @Override
+            public void onSuccess(String downloadUrl, String resolvedPath) {
+                // Keep the storage key on the message so deleting it can delete the object too.
+                String key = resolvedPath != null && !resolvedPath.isEmpty() ? resolvedPath : storagePath;
+                runOnUiThread(() -> postAttachmentMessage(downloadUrl, contentType, key));
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                runOnUiThread(() -> Toast.makeText(CommunityActivity.this,
+                        getString(R.string.share_failed) + ": " + errorMessage, Toast.LENGTH_SHORT).show());
+            }
+        });
+    }
+
+    private void postAttachmentMessage(String downloadUrl, String contentType, String storagePath) {
+        String caption = messageEditText.getText().toString().trim();
+        String type = "application/pdf".equals(contentType)
+                ? CommunityShare.TYPE_PDF : CommunityShare.TYPE_IMAGE;
+        // Use the real file name so the in-app viewer's toolbar shows it (and downloads keep it).
+        String title = storagePath;
+        if (title != null) {
+            int slash = title.lastIndexOf('/');
+            if (slash >= 0) title = title.substring(slash + 1);
+            int underscore = title.indexOf('_');
+            if (underscore >= 0 && underscore + 1 < title.length()) title = title.substring(underscore + 1);
+        }
+        if (title == null || title.trim().isEmpty()) {
+            title = "application/pdf".equals(contentType) ? "Shared PDF" : "Shared image";
+        }
+        CommunityShare.post(this, type, downloadUrl, title, caption, storagePath);
+        messageEditText.setText("");
+    }
+
+    /**
+     * Deletes the B2 object an attachment message owns (community uploads only). Messages that
+     * share a library file or a web link keep their target: that file is not this chat's to delete.
+     */
+    private void deleteOwnedAttachment(CommunityMessage message) {
+        String key = message.getAttachmentStoragePath();
+        if (key == null || key.isEmpty()) {
+            // Messages sent before the storage key was recorded still carry it in the file URL.
+            String url = message.getAttachmentUrl();
+            if (url != null) {
+                int idx = url.indexOf("/file/");
+                if (idx >= 0) {
+                    try {
+                        key = java.net.URLDecoder.decode(url.substring(idx + "/file/".length()), "UTF-8");
+                        int q = key.indexOf('?');
+                        if (q >= 0) key = key.substring(0, q);
+                    } catch (Exception ignored) { }
+                }
+            }
+        }
+        if (key == null || key.isEmpty()) return;
+        final String cleanupKey = key;
+        if (!cleanupKey.startsWith("community_images/") && !cleanupKey.startsWith("community_pdfs/")) return;
+        B2StorageClient.deleteFile(cleanupKey, null, new B2StorageClient.DeleteCallback() {
+            @Override public void onSuccess() { /* object removed */ }
+            @Override public void onFailure(String errorMessage) {
+                Log.w(TAG, "Attachment cleanup failed for " + cleanupKey + ": " + errorMessage);
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Nothing to clean up: the crop cache file is overwritten per crop and lives under cacheDir.
     }
 }

@@ -22,7 +22,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/space_grotesk_bold"
-                android:text="Semester Resources"
+                android:text="@string/semester_resources"
                 android:textColor="@color/textPrimary"
                 android:textSize="24sp" />
 
@@ -31,7 +31,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:fontFamily="@font/manrope_regular"
-                android:text="Select your semester to browse organized materials"
+                android:text="@string/select_your_semester_to_browse_organized_materials"
                 android:textColor="@color/textSecondary"
                 android:textSize="14sp" />
         </LinearLayout>

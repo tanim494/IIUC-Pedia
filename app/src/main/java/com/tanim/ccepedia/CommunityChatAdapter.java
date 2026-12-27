@@ -144,6 +144,7 @@ public class CommunityChatAdapter extends RecyclerView.Adapter<CommunityChatAdap
         TextView quoteText;
         View attachmentCard;
         ImageView attachmentIcon;
+        ImageView attachmentImagePreview;
         TextView attachmentTitle;
 
         private final SimpleDateFormat timeFormatter = new SimpleDateFormat("MMM d, hh:mm a", Locale.getDefault());
@@ -163,6 +164,7 @@ public class CommunityChatAdapter extends RecyclerView.Adapter<CommunityChatAdap
             quoteText = itemView.findViewById(R.id.quote_text);
             attachmentCard = itemView.findViewById(R.id.attachment_card);
             attachmentIcon = itemView.findViewById(R.id.attachment_icon);
+            attachmentImagePreview = itemView.findViewById(R.id.attachment_image_preview);
             attachmentTitle = itemView.findViewById(R.id.attachment_title);
 
             if (messageTime != null) {
@@ -256,6 +258,7 @@ public class CommunityChatAdapter extends RecyclerView.Adapter<CommunityChatAdap
                 String attachmentType = message.getAttachmentType();
                 if (attachmentType != null && !attachmentType.isEmpty()) {
                     Context ctx = attachmentCard.getContext();
+                    boolean isImage = CommunityShare.TYPE_IMAGE.equals(attachmentType);
                     boolean isLink = CommunityShare.TYPE_LINK.equals(attachmentType);
                     boolean isBusSchedule = CommunityShare.TYPE_BUS_SCHEDULE.equals(attachmentType);
                     boolean isCourseList = CommunityShare.TYPE_COURSE_LIST.equals(attachmentType);
@@ -289,12 +292,39 @@ public class CommunityChatAdapter extends RecyclerView.Adapter<CommunityChatAdap
                         String title = message.getAttachmentTitle();
                         attachmentTitle.setText(title != null && !title.isEmpty() ? title : message.getAttachmentUrl());
                     }
+                    if (attachmentImagePreview != null) {
+                        if (isImage) {
+                            attachmentImagePreview.setVisibility(View.VISIBLE);
+                            if (attachmentIcon != null) attachmentIcon.setVisibility(View.GONE);
+                            if (attachmentTitle != null) attachmentTitle.setVisibility(View.GONE);
+                            // Key by URL so a recycled row never keeps another message's picture.
+                            Object boundUrl = attachmentImagePreview.getTag();
+                            if (!message.getAttachmentUrl().equals(boundUrl)) {
+                                attachmentImagePreview.setTag(message.getAttachmentUrl());
+                                com.bumptech.glide.Glide.with(ctx)
+                                        .load(message.getAttachmentUrl())
+                                        .centerCrop()
+                                        .into(attachmentImagePreview);
+                            }
+                        } else {
+                            attachmentImagePreview.setVisibility(View.GONE);
+                            attachmentImagePreview.setTag(null);
+                            attachmentImagePreview.setImageDrawable(null);
+                            if (attachmentIcon != null) attachmentIcon.setVisibility(View.VISIBLE);
+                            if (attachmentTitle != null) attachmentTitle.setVisibility(View.VISIBLE);
+                        }
+                    }
                     attachmentCard.setVisibility(View.VISIBLE);
                     attachmentCard.setOnClickListener(v -> listener.onOpenAttachment(message));
                     messageText.setVisibility(raw.isEmpty() ? View.GONE : View.VISIBLE);
                 } else {
                     attachmentCard.setVisibility(View.GONE);
                     attachmentCard.setOnClickListener(null);
+                    if (attachmentImagePreview != null) {
+                        attachmentImagePreview.setVisibility(View.GONE);
+                        attachmentImagePreview.setTag(null);
+                        attachmentImagePreview.setImageDrawable(null);
+                    }
                     messageText.setVisibility(View.VISIBLE);
                 }
             }

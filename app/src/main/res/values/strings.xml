@@ -90,7 +90,6 @@
     <string name="reply_preview_prefix">Replying to %1$s</string>
     <string name="reply_to_self">You</string>
     <string name="msg_action_reply">Reply</string>
-    <string name="msg_action_copy">Copy</string>
     <string name="msg_action_delete">Delete</string>
 
     <!-- Share a resource into the Community Chat -->
@@ -115,7 +114,6 @@
     <string name="routine_no_classes_today">No classes today.</string>
     <string name="routine_no_classes_today_next">No classes today. Next class: %1$s at %2$s — %3$s (in %4$s)</string>
     <string name="routine_setup_prompt">Add classes from your Profile to see them here.</string>
-    <string name="routine_profile_title">My Class Routine</string>
     <string name="routine_profile_subtitle">Build your weekly class schedule</string>
     <string name="routine_toggle_desc">Show or hide today\'s classes</string>
 
@@ -136,4 +134,217 @@
     <string name="routine_reminder_channel_name">Class Reminders</string>
     <string name="routine_reminder_channel_desc">Heads-up before each class in your routine starts.</string>
 
+    <!-- === Auth screens (catalogue voice) === -->
+    <string name="login_eyebrow">IIUC Pedia · Student Access</string>
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Sign in to open your shelf</string>
+    <string name="sign_in">Sign In</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="reset_password">Reset Password</string>
+    <string name="or_continue_with">or continue with</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="login_create_account_prompt">Don\'t have an account? Create one</string>
+
+    <string name="register_eyebrow">IIUC Pedia · New Card</string>
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Join the IIUC Pedia community</string>
+    <string name="register_google_title">Finish Your Profile</string>
+    <string name="register_google_subtitle">One more step to continue with Google</string>
+    <string name="register_section_identity">Student</string>
+    <string name="register_section_academic">Academic</string>
+    <string name="register_section_credentials">Credentials</string>
+    <string name="continue_action">Continue</string>
+    <string name="full_name">Full Name</string>
+    <string name="student_id">Student ID</string>
+    <string name="department">Department</string>
+    <string name="semester">Semester</string>
+    <string name="gender">Gender</string>
+    <string name="phone_optional">Phone Number (optional)</string>
+
+    <!-- App shell header placeholders -->
+    <string name="profile_photo">Profile photo</string>
+    <string name="toggle_theme">Toggle light or dark theme</string>
+
+    <!-- Resources screen -->
+    <string name="resources_browse_by">Browse by</string>
+    <string name="resources_shelf">On the shelf</string>
+    <string name="resources_semester_wise">Semester Wise</string>
+    <string name="resources_batch_wise">Batch Wise</string>
+    <string name="resources_important_links">Important Links</string>
+    <string name="resources_important_links_sub">Curated notes, books &amp; question banks</string>
+    <string name="resources_utility_community">Utility &amp; Community</string>
+    <string name="resources_bus_schedule">Bus Schedule</string>
+    <string name="resources_male_club">Male Club</string>
+    <string name="resources_female_club">Female Club</string>
+
+    <!-- Faculty screen -->
+    <string name="faculty_title">Faculty Directory</string>
+    <string name="faculty_subtitle">Find and contact your course instructors</string>
+    <string name="faculty_search_hint">Search faculty name…</string>
+    <string name="faculty_empty">No faculty found.</string>
+
+    <!-- Bus schedule screen -->
+    <string name="bus_schedule_subtitle">View and download the latest university bus schedule</string>
+    <string name="bus_schedule_download">Download</string>
+    <string name="bus_schedule_contacts">Important Contacts</string>
+
+    <!-- Admin: user list -->
+    <plurals name="admin_user_count">
+        <item quantity="one">%1$d user</item>
+        <item quantity="other">%1$d users</item>
+    </plurals>
+
+    <!-- Community: device sharing with crop -->
+    <string name="attachment_paperclip">Attach</string>
+    <string name="attachment_image">Image</string>
+    <string name="attachment_pdf">PDF</string>
+    <string name="profile_picture_updated">Profile picture updated</string>
+    <string name="profile_picture_failed">Failed to update profile picture</string>
+    <string name="share_open_failed">No app can open this attachment</string>
+    <string name="attachment_uploading">Uploading attachment…</string>    <string name="crop_title">Crop image</string>
+    <string name="crop_done">Done</string>
+    <string name="crop_hint">Drag the corners to choose the area to send</string>
+    <string name="crop_failed">Could not load that image</string>
+    <string name="attachment_not_ready">File not loaded yet. Please wait.</string>
+    <string name="admin_title">Admin Control Panel</string>
+    <string name="admin_subtitle">System-wide management and resources</string>
+    <string name="admin_section_people">People</string>
+    <string name="admin_section_content">Content</string>
+    <string name="admin_section_system">System</string>
+    <string name="admin_manage_users">Manage users</string>
+    <string name="admin_manage_users_sub">Roles, contact details, account activity</string>
+    <string name="admin_notices">Notices and messages</string>
+    <string name="admin_notices_sub">Publish announcements to every student</string>
+    <string name="admin_batch_links">Batch resources</string>
+    <string name="admin_batch_links_sub">Google Drive links per department and batch</string>
+    <string name="admin_external_links">External links</string>
+    <string name="admin_external_links_sub">Drive folders, groups and useful sites</string>
+    <string name="admin_bus_schedule">Bus schedule</string>
+    <string name="admin_bus_schedule_sub">Update the timetable and route PDFs</string>
+    <string name="admin_app_config">App configuration</string>
+    <string name="admin_app_config_sub">Version, update links and home banner</string>
+    <string name="users_title">User Management</string>
+    <string name="users_loading">Loading users...</string>
+    <string name="users_search_hint">Search name or ID...</string>
+    <string name="users_filters">Filters</string>
+    <string name="users_filters_none">Department, semester, gender and role</string>
+    <string name="filter_department">Dept</string>
+    <string name="filter_semester">Sem</string>
+    <string name="filter_role">Role</string>
+    <string name="admin_section_images">Schedule images</string>
+    <string name="admin_bus_title">Bus Schedule Manager</string>
+    <string name="admin_bus_subtitle">Update the university bus schedule image and info</string>
+    <string name="admin_bus_image_title">Schedule Image Title</string>
+    <string name="admin_bus_image_url">Direct Image URL</string>
+    <string name="admin_bus_friday_url">Friday Schedule Image URL (optional)</string>
+    <string name="admin_bus_save">Update Schedule</string>
+    <string name="admin_bus_tip">Tip: use direct JPG or PNG links. Add a Friday URL to show a second swipeable page; leave it empty to show the regular schedule only.</string>
+    <string name="admin_batch_title">Batch Link Manager</string>
+    <string name="admin_batch_subtitle">Drive folders shared with each department and batch</string>
+    <string name="admin_batch_link_title">Link Title</string>
+    <string name="admin_drive_url">Drive URL</string>
+    <string name="admin_add_link">Add Link</string>
+    <string name="admin_links_title">External Link Manager</string>
+    <string name="admin_links_subtitle">Folders, groups and sites shown under Resources</string>
+    <string name="admin_save_link">Save External Link</string>
+    <string name="admin_existing_links">Existing Resources</string>
+    <string name="config_title">System Configuration</string>
+    <string name="config_subtitle">Version, banners and external links</string>
+    <string name="config_section_updates">Updates</string>
+    <string name="config_section_banner">Home banner</string>
+    <string name="config_section_links">Links</string>
+    <string name="config_version_hint">Version code (integer)</string>
+    <string name="config_web_link_hint">Update web link</string>
+    <string name="config_apk_link_hint">Direct APK download link</string>
+    <string name="config_force_update">Force update (mandatory)</string>
+    <string name="config_banner_url_hint">Banner image URL</string>
+    <string name="config_banner_click_hint">On click URL</string>
+    <string name="config_dev_links">Developer social links</string>
+    <string name="config_resource_links">Club and external resource links</string>
+    <string name="config_github">GitHub</string>
+    <string name="config_facebook">Facebook</string>
+    <string name="config_linkedin">LinkedIn</string>
+    <string name="config_male_club_title">Male club title</string>
+    <string name="config_male_club_url">Male club URL</string>
+    <string name="config_female_club_title">Female club title</string>
+    <string name="config_female_club_url">Female club URL</string>
+    <string name="config_save">Save system config</string>
+    <string name="config_tip">Tip: the version code must be higher than the installed build to trigger the update prompt.</string>
+    <string name="notices_title">Notifications &amp; Messages</string>
+    <string name="notices_subtitle">Manage home screen notices and update logs</string>
+    <string name="notices_home">Home notices</string>
+    <string name="notices_updates">System updates</string>
+    <string name="notices_add">+ Add</string>
+    <string name="profile_contact">Contact</string>
+    <string name="profile_prefs">Display preferences</string>
+    <string name="profile_stats">Platform statistics</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_show_date">Show date</string>
+    <string name="profile_show_date_sub">"Show today's date on Home"</string>
+    <string name="profile_show_salat">Show salat time</string>
+    <string name="profile_show_salat_sub">Show prayer times on Home</string>
+    <string name="profile_show_routine">Show class routine</string>
+    <string name="profile_show_routine_sub">Show routine on Home and enable editing</string>
+    <string name="profile_update_routine">Click here to update routine</string>
+    <string name="profile_picture">Profile picture</string>
+    <string name="profile_change_image">Change image</string>
+    <string name="profile_save">Save changes</string>
+    <string name="profile_logout">Logout</string>
+    <string name="community_title">Community Hub</string>
+    <string name="community_history_limit">Showing the recent 100 messages</string>
+    <string name="profile_link_optional">Profile link (optional)</string>
+    <string name="admin_cancel_form">Close</string>
+    <string name="community_search_hint">Search messages</string>
+    <string name="community_search_empty">No messages match "%1$s"</string>
+    <string name="community_search_counter">%1$d/%2$d</string>
+    <string name="community_search_cleared">Search cleared</string>
+    <plurals name="community_search_count">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <string name="viewer_views">Views</string>
+    <string name="viewer_views_count">%1$s views</string>
+    <string name="viewer_open_profile">Open profile link</string>
+
+    <string name="user_name">User Name</string>
+    <string name="e221013">E221013</string>
+    <string name="my_message_text_here">My message text here.</string>
+    <string name="semester_resources">Semester Resources</string>
+    <string name="select_your_semester_to_browse_organized_materials">Select your semester to browse organized materials</string>
+    <string name="this_is_a_message">This is a message.</string>
+    <string name="drive_link_title">Drive Link Title</string>
+    <string name="https_iiuc_ac_bd">https://IIUC.ac.bd</string>
+    <string name="saved">Saved</string>
+    <string name="newest_first">Newest first</string>
+    <string name="no_files_found_for_this_course">No files found for this course.</string>
+    <string name="fetching_new_announcement_data">Fetching new announcement data...</string>
+    <string name="contribute_resources">Contribute Resources</string>
+    <string name="help_your_peers_by_sharing_useful_notes_and_files">Help your peers by sharing useful notes and files</string>
+    <string name="choose_pdf_file">Choose PDF File</string>
+    <string name="upload_now">Upload Now</string>
+    <string name="id_loading">ID: Loading...</string>
+    <string name="user_email_com">user@email.com</string>
+    <string name="dept_loading">Dept: Loading...</string>
+    <string name="semester_loading">Semester: Loading...</string>
+    <string name="phone_loading">Phone: Loading...</string>
+    <string name="total_file_views_0">Total File Views: 0</string>
+    <string name="ahsanul_karim_tanim">Ahsanul Karim Tanim</string>
+    <string name="developer_cce_batch_27">Developer • CCE Batch 27</string>
+    <string name="action_name">Action Name</string>
+    <string name="your_iiuc_companion">Your IIUC Companion</string>
+    <string name="developed_by_tanim_cce_batch_27">Developed by Tanim (CCE Batch - 27)</string>
+    <string name="version_1_0_0">Version 1.0.0</string>
+    <string name="no_courses_found">No courses found.</string>
+    <string name="about_iiuc_pedia">About IIUC Pedia</string>
+    <string name="meet_the_developer_and_contributors">Meet the developer and contributors</string>
+    <string name="community_contributors">Community Contributors</string>
+    <string name="app_version_1_0">App Version 1.0</string>
+    <string name="browse_files">Browse files</string>
+    <string name="external_resources">External Resources</string>
+    <string name="useful_external_links_and_drive_collections">Useful external links and drive collections</string>
+    <string name="no_links_found">No links found.</string>
+    <string name="batch_resources">Batch Resources</string>
+    <string name="shared_collections_specifically_for_your_batch">Shared collections specifically for your batch</string>
+    <string name="no_resources_found">No resources found.</string>
+    <string name="tap_to_open">Tap to open</string>
 </resources>

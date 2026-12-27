@@ -59,6 +59,18 @@
                 tools:text="Contributed by Tanim" />
         </LinearLayout>
 
+        <!-- Offline/saved badge — shown when the file has been saved to the device -->
+        <ImageView
+            android:id="@+id/iv_offline_badge"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="8dp"
+            android:contentDescription="Saved for offline"
+            android:src="@drawable/ic_offline_available"
+            android:visibility="gone"
+            app:tint="@color/Green"
+            tools:visibility="visible" />
+
         <ImageButton
             android:id="@+id/btn_delete"
             android:layout_width="40dp"

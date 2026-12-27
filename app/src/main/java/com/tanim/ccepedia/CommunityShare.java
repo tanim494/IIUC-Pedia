@@ -21,6 +21,7 @@ public final class CommunityShare {
 
     public static final String TYPE_PDF = "pdf";
     public static final String TYPE_LINK = "link";
+    public static final String TYPE_IMAGE = "image";
     public static final String TYPE_BUS_SCHEDULE = "bus_schedule";
     public static final String TYPE_COURSE_LIST = "course_list";
     public static final String TYPE_FILE_LIST = "file_list";
@@ -38,7 +39,16 @@ public final class CommunityShare {
      * @param caption optional note typed by the sharer; may be null or empty.
      * @param url     required for TYPE_PDF and TYPE_LINK; ignored for fragment-only types.
      */
-    static void post(Context context, String type, String url, String title, String caption) {
+    public static void post(Context context, String type, String url, String title, String caption) {
+        post(context, type, url, title, caption, null);
+    }
+
+    /**
+     * @param storagePath B2 key this message owns (community uploads), so deleting the message
+     *                    can delete the object too. Null for shared library files.
+     */
+    public static void post(Context context, String type, String url, String title, String caption,
+                            String storagePath) {
         UserData user = UserData.getInstance();
         if (user == null || user.getStudentId() == null) {
             Toast.makeText(context, R.string.share_signed_out, Toast.LENGTH_SHORT).show();
@@ -65,6 +75,9 @@ public final class CommunityShare {
             message.put("attachmentUrl", url);
         }
         message.put("attachmentTitle", title != null ? title : "");
+        if (storagePath != null && !storagePath.isEmpty()) {
+            message.put("attachmentStoragePath", storagePath);
+        }
 
         // Use the application context for the async result: the sharing screen may be gone by then.
         Context appContext = context.getApplicationContext();

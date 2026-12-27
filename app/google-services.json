@@ -13,7 +13,20 @@
           "package_name": "com.tanim.ccepedia"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "73240871430-lc9i41s29fneka0ho7m36dg98gogaikm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tanim.ccepedia",
+            "certificate_hash": "b987eddc2bd18c01bced06c9c58f18a8c1ca8b62"
+          }
+        },
+        {
+          "client_id": "73240871430-cqvkog1n9jfoolht3kso6q1qc1a48cmm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAWitFwWLUFdgaSOI7kMujsGkMfH2JGgFA"
@@ -21,7 +34,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "73240871430-cqvkog1n9jfoolht3kso6q1qc1a48cmm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

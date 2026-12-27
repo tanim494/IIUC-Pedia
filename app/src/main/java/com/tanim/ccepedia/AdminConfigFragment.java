@@ -29,7 +29,8 @@ public class AdminConfigFragment extends Fragment {
     private EditText editClubMaleTitle, editClubMaleUrl, editClubFemaleTitle, editClubFemaleUrl;
     private EditText editHomeBannerUrl, editHomeBannerClickUrl;
 
-    private MaterialButton toggleDevLinks, toggleResourceLinks;
+    // These are ruled rows in the layout now, not buttons: only visibility is toggled.
+    private View toggleDevLinks, toggleResourceLinks;
     private LinearLayout layoutDevLinks, layoutResourceLinks;
 
     private MaterialButton btnSaveAppConfig;
@@ -80,24 +81,16 @@ public class AdminConfigFragment extends Fragment {
     }
 
     private void setupToggleListeners() {
+        if (toggleDevLinks == null || layoutDevLinks == null) return;
         toggleDevLinks.setOnClickListener(v -> {
-            if (layoutDevLinks.getVisibility() == View.GONE) {
-                layoutDevLinks.setVisibility(View.VISIBLE);
-                toggleDevLinks.setText("Developer Links (Click to Collapse)");
-            } else {
-                layoutDevLinks.setVisibility(View.GONE);
-                toggleDevLinks.setText("Developer Links (Click to Expand)");
-            }
+            boolean opening = layoutDevLinks.getVisibility() != View.VISIBLE;
+            layoutDevLinks.setVisibility(opening ? View.VISIBLE : View.GONE);
         });
 
+        if (toggleResourceLinks == null || layoutResourceLinks == null) return;
         toggleResourceLinks.setOnClickListener(v -> {
-            if (layoutResourceLinks.getVisibility() == View.GONE) {
-                layoutResourceLinks.setVisibility(View.VISIBLE);
-                toggleResourceLinks.setText("Resource Links (Click to Collapse)");
-            } else {
-                layoutResourceLinks.setVisibility(View.GONE);
-                toggleResourceLinks.setText("Resource Links (Click to Expand)");
-            }
+            boolean opening = layoutResourceLinks.getVisibility() != View.VISIBLE;
+            layoutResourceLinks.setVisibility(opening ? View.VISIBLE : View.GONE);
         });
     }
 

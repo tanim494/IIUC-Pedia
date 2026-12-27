@@ -16,15 +16,31 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="12dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/space_grotesk_bold"
-                android:text="Faculty Directory"
-                android:textColor="@color/textPrimary"
-                android:textSize="24sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_spine_rule" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/space_grotesk_bold"
+                    android:text="@string/faculty_title"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="22sp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -32,7 +48,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="16dp"
                 android:fontFamily="@font/manrope_regular"
-                android:text="Find and contact your course instructors"
+                android:text="@string/faculty_subtitle"
                 android:textColor="@color/textSecondary"
                 android:textSize="14sp" />
 
@@ -51,7 +67,7 @@
                     android:layout_height="match_parent"
                     app:iconifiedByDefault="false"
                     app:queryBackground="@android:color/transparent"
-                    app:queryHint="Search faculty name..."
+                    app:queryHint="@string/faculty_search_hint"
                     app:searchIcon="@drawable/ic_name" />
 
             </com.google.android.material.card.MaterialCardView>
@@ -76,7 +92,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_gravity="center"
-            android:indeterminateTint="@color/Green"
+            android:indeterminateTint="@color/primary"
             android:visibility="gone" />
 
         <TextView
@@ -85,7 +101,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:fontFamily="@font/manrope_medium"
-            android:text="No faculty found."
+            android:text="@string/faculty_empty"
             android:textColor="@color/textSecondary"
             android:textSize="16sp"
             android:visibility="gone" />

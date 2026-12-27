@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:text="Fetching new announcement data..."
+            android:text="@string/fetching_new_announcement_data"
             android:textColor="@color/textPrimary"
             android:textSize="14sp"
             android:fontFamily="@font/manrope_medium" />

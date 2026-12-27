@@ -46,6 +46,16 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
+        <!-- Same screen is reused for chat image attachments. -->
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/black"
+            android:contentDescription="@string/attachment_image"
+            android:scaleType="matrix"
+            android:visibility="gone" />
+
         <ProgressBar
             android:id="@+id/loadingSpinner"
             android:layout_width="48dp"

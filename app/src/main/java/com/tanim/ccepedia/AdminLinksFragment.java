@@ -8,6 +8,8 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -32,6 +34,9 @@ public class AdminLinksFragment extends Fragment {
     private MaterialButton btnAddDriveLink;
     private RecyclerView rvDriveLinks;
     private AutoCompleteTextView spinnerDepartment;
+    private View rowToggleForm, formContainer;
+    private TextView tvFormToggleLabel;
+    private ImageView ivFormChevron;
 
     private FirebaseFirestore firestore;
     private DepartmentRepository departmentRepository;
@@ -53,6 +58,10 @@ public class AdminLinksFragment extends Fragment {
         btnAddDriveLink = view.findViewById(R.id.btnAddDriveLink);
         rvDriveLinks = view.findViewById(R.id.rvDriveLinks);
         spinnerDepartment = view.findViewById(R.id.spinnerDepartment);
+        rowToggleForm = view.findViewById(R.id.rowToggleForm);
+        formContainer = view.findViewById(R.id.formContainer);
+        tvFormToggleLabel = view.findViewById(R.id.tvFormToggleLabel);
+        ivFormChevron = view.findViewById(R.id.ivFormChevron);
 
         firestore = FirebaseFirestore.getInstance();
         departmentRepository = new DepartmentRepository();
@@ -69,6 +78,11 @@ public class AdminLinksFragment extends Fragment {
             fetchDriveLinks();
             clearInput();
         });
+
+        if (rowToggleForm != null) {
+            rowToggleForm.setOnClickListener(v ->
+                    setFormOpen(formContainer == null || formContainer.getVisibility() != View.VISIBLE));
+        }
 
         btnAddDriveLink.setOnClickListener(v -> {
             String title = editDriveTitle.getText().toString().trim();
@@ -239,5 +253,18 @@ public class AdminLinksFragment extends Fragment {
         editDriveTitle.setText(driveLink.getTitle());
         editDriveUrl.setText(driveLink.getUrl());
         btnAddDriveLink.setText("Update Link");
+        setFormOpen(true);
+    }
+
+    /** The editor form stays folded away so the existing link list fills the screen. */
+    private void setFormOpen(boolean open) {
+        if (formContainer == null) return;
+        formContainer.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (ivFormChevron != null) {
+            ivFormChevron.animate().rotation(open ? 270f : 90f).setDuration(160).start();
+        }
+        if (tvFormToggleLabel != null) {
+            tvFormToggleLabel.setText(open ? R.string.admin_cancel_form : R.string.admin_save_link);
+        }
     }
 }

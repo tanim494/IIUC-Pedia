@@ -11,318 +11,360 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="32dp">
 
+        <!-- ===================== Title ===================== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="3dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_spine_rule" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/space_grotesk_bold"
+                android:text="@string/academic_resources"
+                android:textColor="@color/textPrimary"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <!-- ===================== Browse by ===================== -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Academic Resources"
-            android:textSize="24sp"
-            android:fontFamily="@font/space_grotesk_bold"
-            android:textColor="@color/textPrimary"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginTop="20dp"
+            android:layout_marginStart="2dp"
+            android:fontFamily="@font/manrope_semibold"
+            android:letterSpacing="0.1"
+            android:text="@string/resources_browse_by"
+            android:textAllCaps="true"
+            android:textColor="@color/textSecondary"
+            android:textSize="10sp" />
 
-
-        <!-- Top Grid Section -->
-        <GridLayout
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:columnCount="2"
-            android:alignmentMode="alignMargins"
-            android:columnOrderPreserved="false">
+            android:layout_marginTop="8dp"
+            app:cardBackgroundColor="@color/surfaceColor"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/dividerColor"
+            app:strokeWidth="1dp">
 
-            <!-- Semester Wise -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardSemesterResourcesPage"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:id="@+id/cardSemesterResourcesPage"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:padding="16dp">
+                    android:orientation="vertical"
+                    android:paddingVertical="20dp">
+
                     <ImageView
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:src="@drawable/ic_semester"
-                        app:tint="@color/accent_resources"
-                        android:padding="11dp"
-                        android:scaleType="centerInside"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
                         android:background="@drawable/bg_circle"
                         android:backgroundTint="@color/accent_resources_soft"
-                        android:layout_marginBottom="10dp"
-                        android:contentDescription="Semester Icon" />
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_semester"
+                        app:tint="@color/accent_resources" />
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Semester Wise"
-                        android:textSize="15sp"
-                        android:fontFamily="@font/manrope_medium"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/manrope_semibold"
+                        android:text="@string/resources_semester_wise"
                         android:textColor="@color/textPrimary"
-                        android:gravity="center"/>
+                        android:textSize="14sp" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Batch Wise -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardBatchWise"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/dividerColor"
-                android:clickable="true"
-                android:focusable="true">
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <View
+                    android:layout_width="1dp"
                     android:layout_height="match_parent"
-                    android:orientation="vertical"
+                    android:layout_marginVertical="16dp"
+                    android:background="@color/dividerColor" />
+
+                <LinearLayout
+                    android:id="@+id/cardBatchWise"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:padding="16dp">
+                    android:orientation="vertical"
+                    android:paddingVertical="20dp">
+
                     <ImageView
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:src="@drawable/ic_batch"
-                        app:tint="@color/accent_portal"
-                        android:padding="11dp"
-                        android:scaleType="centerInside"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
                         android:background="@drawable/bg_circle"
                         android:backgroundTint="@color/accent_portal_soft"
-                        android:layout_marginBottom="10dp"
-                        android:contentDescription="Batch Icon" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Batch Wise"
-                        android:textSize="15sp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:textColor="@color/textPrimary"
-                        android:gravity="center"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </GridLayout>
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_batch"
+                        app:tint="@color/accent_portal" />
 
-        <!-- Drive Links (Full Width Card) -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardDriveLinks"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="@color/dividerColor"
-            android:clickable="true"
-            android:focusable="true">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="20dp"
-                android:gravity="center_vertical">
-                <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:src="@drawable/ic_link"
-                    app:tint="@color/accent_java"
-                    android:padding="11dp"
-                    android:scaleType="centerInside"
-                    android:background="@drawable/bg_circle"
-                    android:backgroundTint="@color/accent_java_soft"
-                    android:layout_marginEnd="16dp"
-                    android:contentDescription="Link Icon" />
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Important Links"
-                        android:textSize="16sp"
-                        android:fontFamily="@font/manrope_medium"
-                        android:textColor="@color/textPrimary"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Curated notes, books &amp; question banks"
-                        android:textSize="12sp"
-                        android:textColor="@color/textSecondary"/>
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/manrope_semibold"
+                        android:text="@string/resources_batch_wise"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="14sp" />
                 </LinearLayout>
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/textSecondary"
-                    android:contentDescription="Arrow Right" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- ===================== Bookcase: ruled rows ===================== -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Utility &amp; Community"
-            android:textSize="18sp"
-            android:fontFamily="@font/manrope_medium"
-            android:textColor="@color/textPrimary"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginTop="24dp"
+            android:layout_marginStart="2dp"
+            android:fontFamily="@font/manrope_semibold"
+            android:letterSpacing="0.1"
+            android:text="@string/resources_shelf"
+            android:textAllCaps="true"
+            android:textColor="@color/textSecondary"
+            android:textSize="10sp" />
 
-        <!-- Bus Schedule -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardBusPage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="8dp"
+            app:cardBackgroundColor="@color/surfaceColor"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeWidth="1dp"
             app:strokeColor="@color/dividerColor"
-            android:clickable="true"
-            android:focusable="true">
+            app:strokeWidth="1dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-                <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:src="@drawable/ic_bus"
-                    app:tint="@color/accent_schedule"
-                    android:padding="11dp"
-                    android:scaleType="centerInside"
-                    android:background="@drawable/bg_circle"
-                    android:backgroundTint="@color/accent_schedule_soft"
-                    android:layout_marginEnd="16dp"
-                    android:contentDescription="Bus Icon" />
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Bus Schedule"
-                    android:textSize="15sp"
-                    android:fontFamily="@font/manrope_medium"
-                    android:textColor="@color/textPrimary"/>
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/textSecondary"
-                    android:contentDescription="Arrow Right" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                android:orientation="vertical">
 
-        <!-- FB Male Club -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardFacebookPage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="@color/dividerColor"
-            android:clickable="true"
-            android:focusable="true">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-                <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:src="@drawable/ic_fb"
-                    android:padding="11dp"
-                    app:tint="@color/Blue"
-                    android:scaleType="centerInside"
-                    android:background="@drawable/bg_circle"
-                    android:backgroundTint="@color/blue_soft"
-                    android:layout_marginEnd="16dp"
-                    android:contentDescription="Facebook Icon" />
-                <TextView
-                    android:id="@+id/openFacebookPage"
-                    android:layout_width="0dp"
+                <!-- Important links -->
+                <LinearLayout
+                    android:id="@+id/cardDriveLinks"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Male Club"
-                    android:textSize="15sp"
-                    android:fontFamily="@font/manrope_medium"
-                    android:textColor="@color/textPrimary"/>
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/textSecondary"
-                    android:contentDescription="Arrow Right" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="14dp">
 
-        <!-- FB Female Club -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardFacebookFemPage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="32dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="@color/dividerColor"
-            android:clickable="true"
-            android:focusable="true">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-                <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:src="@drawable/ic_fb"
-                    app:tint="@color/Blue"
-                    android:padding="11dp"
-                    android:scaleType="centerInside"
-                    android:background="@drawable/bg_circle"
-                    android:backgroundTint="@color/blue_soft"
-                    android:layout_marginEnd="16dp"
-                    android:contentDescription="Facebook Icon" />
-                <TextView
-                    android:id="@+id/openFacebookFemPage"
-                    android:layout_width="0dp"
+                    <ImageView
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="14dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/accent_java_soft"
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_link"
+                        app:tint="@color/accent_java" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/manrope_semibold"
+                            android:text="@string/resources_important_links"
+                            android:textColor="@color/textPrimary"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:fontFamily="@font/manrope_regular"
+                            android:text="@string/resources_important_links_sub"
+                            android:textColor="@color/textSecondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="70dp"
+                    android:background="@color/dividerColor" />
+
+                <!-- Bus schedule -->
+                <LinearLayout
+                    android:id="@+id/cardBusPage"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Female Club"
-                    android:textSize="15sp"
-                    android:fontFamily="@font/manrope_medium"
-                    android:textColor="@color/textPrimary"/>
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/textSecondary"
-                    android:contentDescription="Arrow Right" />
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="14dp">
+
+                    <ImageView
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="14dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/accent_schedule_soft"
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_bus"
+                        app:tint="@color/accent_schedule" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/manrope_semibold"
+                        android:text="@string/resources_bus_schedule"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="70dp"
+                    android:background="@color/dividerColor" />
+
+                <!-- Male club -->
+                <LinearLayout
+                    android:id="@+id/cardFacebookPage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="14dp">
+
+                    <ImageView
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="14dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/blue_soft"
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_fb"
+                        app:tint="@color/Blue" />
+
+                    <TextView
+                        android:id="@+id/openFacebookPage"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/manrope_semibold"
+                        android:text="@string/resources_male_club"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="70dp"
+                    android:background="@color/dividerColor" />
+
+                <!-- Female club -->
+                <LinearLayout
+                    android:id="@+id/cardFacebookFemPage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="14dp">
+
+                    <ImageView
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="14dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/blue_soft"
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_fb"
+                        app:tint="@color/Blue" />
+
+                    <TextView
+                        android:id="@+id/openFacebookFemPage"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/manrope_semibold"
+                        android:text="@string/resources_female_club"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

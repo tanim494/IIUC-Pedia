@@ -1,5 +1,6 @@
 package com.tanim.ccepedia;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +24,8 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
     private final OnItemClickListener listener;
     private SortMode sortMode = SortMode.NEWEST_FIRST;
     private String lastQuery = "";   // retained so a sort change keeps the active search
+    private boolean showSavedOnly = false;
+    private Context contextForFilter; // set lazily on first bind; used by saved-only filtering
 
     public interface OnItemClickListener {
         void onItemClick(FileItem item);
@@ -58,6 +61,16 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         this.lastQuery = query == null ? "" : query;
     }
 
+    /** Shows only files that have been saved to the device for offline access. */
+    public void setShowSavedOnly(Context ctx, boolean savedOnly) {
+        this.showSavedOnly = savedOnly;
+        filterList(lastQuery);
+    }
+
+    public boolean isShowSavedOnly() {
+        return showSavedOnly;
+    }
+
     private void sortFullList() {
         if (sortMode == SortMode.NEWEST_FIRST) {
             // Newest first; files without a timestamp (legacy) sink to the bottom, name-ordered.
@@ -76,16 +89,25 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         if (query == null) query = "";
         setLastQuery(query);
         displayList.clear();
-        if (query.isEmpty()) {
-            displayList.addAll(fullList);
-        } else {
-            String lowerCaseQuery = query.toLowerCase();
-            for (FileItem item : fullList) {
-                if (item.getFileName().toLowerCase().contains(lowerCaseQuery) ||
-                        item.getUploader().toLowerCase().contains(lowerCaseQuery)) {
-                    displayList.add(item);
+        for (FileItem item : fullList) {
+            // Offline-only filter: keep only files saved to the device.
+            if (showSavedOnly && contextForFilter != null) {
+                boolean isSaved = OfflineFileTracker.isDownloaded(contextForFilter, item.getFileName())
+                        || OfflineFileTracker.isDownloadedByName(contextForFilter, item.getFileName());
+                if (!isSaved) continue;
+            }
+            // Text search filter.
+            if (!query.isEmpty()) {
+                String lowerCaseQuery = query.toLowerCase();
+                boolean nameMatch = item.getFileName() != null
+                        && item.getFileName().toLowerCase().contains(lowerCaseQuery);
+                boolean uploaderMatch = item.getUploader() != null
+                        && item.getUploader().toLowerCase().contains(lowerCaseQuery);
+                if (!nameMatch && !uploaderMatch) {
+                    continue;
                 }
             }
+            displayList.add(item);
         }
         notifyDataSetChanged();
     }
@@ -94,6 +116,10 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
     @Override
     public FileViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_file, parent, false);
+        // Cache context lazily on first creation so filterList can use it for saved-only checks.
+        if (this.contextForFilter == null) {
+            this.contextForFilter = view.getContext().getApplicationContext();
+        }
         return new FileViewHolder(view);
     }
 
@@ -126,6 +152,11 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         }
 
         holder.btnDelete.setVisibility(canDelete ? View.VISIBLE : View.GONE);
+
+        // Offline/saved badge — shown when this file has been downloaded to the device.
+        boolean isSaved = OfflineFileTracker.isDownloaded(holder.itemView.getContext(), item.getFileName())
+                || OfflineFileTracker.isDownloadedByName(holder.itemView.getContext(), item.getFileName());
+        holder.ivOfflineBadge.setVisibility(isSaved ? View.VISIBLE : View.GONE);
 
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
         holder.btnDelete.setOnClickListener(v -> listener.onDeleteClick(item));
@@ -164,6 +195,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         TextView tvUploader;
         ImageView ivFileIcon;
         ImageButton btnDelete;
+        View ivOfflineBadge;
 
         public FileViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -171,6 +203,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
             tvUploader = itemView.findViewById(R.id.tv_uploader);
             ivFileIcon = itemView.findViewById(R.id.iv_file_icon);
             btnDelete = itemView.findViewById(R.id.btn_delete);
+            ivOfflineBadge = itemView.findViewById(R.id.iv_offline_badge);
         }
     }
 }

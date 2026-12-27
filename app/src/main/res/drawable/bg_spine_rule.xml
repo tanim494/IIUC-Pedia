@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Signature move: the emerald spine rule that sits against every screen heading,
+     borrowed from the call-number label on a library spine. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/primary" />
+    <corners android:radius="2dp" />
+</shape>

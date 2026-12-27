@@ -16,37 +16,94 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="10dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/space_grotesk_bold"
-                android:text="External Link Manager"
-                android:textColor="@color/textPrimary"
-                android:textSize="24sp" />
-
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/dividerColor"
-                app:strokeWidth="1dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View style="@style/CatalogueSpineRule" />
+
+                <TextView
+                    style="@style/CatalogueScreenTitle"
+                    android:text="@string/admin_links_title" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="16dp"
+                android:fontFamily="@font/manrope_regular"
+                android:text="@string/admin_links_subtitle"
+                android:textColor="@color/textSecondary"
+                android:textSize="14sp" />
+
+            <!-- Collapsed by default: the existing list is what this screen is for. -->
+            <LinearLayout
+                android:id="@+id/rowToggleForm"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="4dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_add"
+                    app:tint="@color/primary" />
+
+                <TextView
+                    android:id="@+id/tvFormToggleLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/manrope_semibold"
+                    android:text="@string/admin_save_link"
+                    android:textColor="@color/primary"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:id="@+id/ivFormChevron"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:rotation="90"
+                    android:src="@drawable/ic_right"
+                    app:tint="@color/textSecondary" />
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/formContainer"
+                style="@style/CatalogueSheet"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingHorizontal="14dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="16dp">
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:hint="Department">
+                        android:layout_marginBottom="10dp"
+                        android:hint="@string/filter_department">
+
                         <AutoCompleteTextView
                             android:id="@+id/spinnerDepartment"
                             android:layout_width="match_parent"
@@ -58,9 +115,9 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:hint="Link Title"
-                        app:startIconDrawable="@drawable/ic_name">
+                        android:layout_marginBottom="10dp"
+                        android:hint="@string/admin_batch_link_title">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editDriveTitle"
                             android:layout_width="match_parent"
@@ -72,9 +129,9 @@
                         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        android:hint="Drive URL"
-                        app:startIconDrawable="@drawable/ic_link">
+                        android:layout_marginBottom="14dp"
+                        android:hint="@string/admin_drive_url">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editDriveUrl"
                             android:layout_width="match_parent"
@@ -85,22 +142,17 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAddDriveLink"
                         android:layout_width="match_parent"
-                        android:layout_height="54dp"
-                        android:text="Save External Link"
+                        android:layout_height="52dp"
+                        android:text="@string/admin_save_link"
                         app:cornerRadius="12dp" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/tvDriveLinksTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:fontFamily="@font/manrope_medium"
-                android:text="Existing Resources"
-                android:textColor="@color/textPrimary"
-                android:textSize="18sp" />
+                style="@style/CatalogueCapLabel"
+                android:layout_marginTop="20dp"
+                android:text="@string/admin_existing_links" />
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -109,8 +161,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingHorizontal="12dp"
+        android:paddingHorizontal="16dp"
         android:paddingBottom="80dp"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        tools:listitem="@layout/item_admin_drive_link" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

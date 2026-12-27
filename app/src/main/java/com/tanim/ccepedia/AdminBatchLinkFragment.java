@@ -8,7 +8,9 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -33,6 +35,9 @@ public class AdminBatchLinkFragment extends Fragment {
     private EditText editTitle, editUrl;
     private MaterialButton btnAdd, btnUpdate, btnDelete;
     private ListView listViewLinks;
+    private View rowToggleForm, formContainer;
+    private TextView tvFormToggleLabel;
+    private ImageView ivFormChevron;
 
     private FirebaseFirestore db;
     private DepartmentRepository departmentRepository;
@@ -57,6 +62,10 @@ public class AdminBatchLinkFragment extends Fragment {
         btnUpdate = view.findViewById(R.id.btnUpdate);
         btnDelete = view.findViewById(R.id.btnDelete);
         listViewLinks = view.findViewById(R.id.listViewLinks);
+        rowToggleForm = view.findViewById(R.id.rowToggleForm);
+        formContainer = view.findViewById(R.id.formContainer);
+        tvFormToggleLabel = view.findViewById(R.id.tvFormToggleLabel);
+        ivFormChevron = view.findViewById(R.id.ivFormChevron);
 
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(requireContext(), R.layout.dropdown_item, new String[]{"Male", "Female"});
         spinnerGender.setAdapter(spinnerAdapter);
@@ -91,9 +100,27 @@ public class AdminBatchLinkFragment extends Fragment {
             btnAdd.setVisibility(View.GONE);
             btnUpdate.setVisibility(View.VISIBLE);
             btnDelete.setVisibility(View.VISIBLE);
+            setFormOpen(true);
         });
 
+        if (rowToggleForm != null) {
+            rowToggleForm.setOnClickListener(v ->
+                    setFormOpen(formContainer == null || formContainer.getVisibility() != View.VISIBLE));
+        }
+
         return view;
+    }
+
+    /** The editor form stays folded away so the existing link list fills the screen. */
+    private void setFormOpen(boolean open) {
+        if (formContainer == null) return;
+        formContainer.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (ivFormChevron != null) {
+            ivFormChevron.animate().rotation(open ? 270f : 90f).setDuration(160).start();
+        }
+        if (tvFormToggleLabel != null) {
+            tvFormToggleLabel.setText(open ? R.string.admin_cancel_form : R.string.admin_add_link);
+        }
     }
 
     private void loadDepartmentSpinner() {
