@@ -78,10 +78,27 @@ public class DeveloperFragment extends Fragment {
             copyBtn.setOnClickListener(v -> copyInvite());
         }
 
+        setupApplyModeratorButton(view);
+
         fetchModerators();
         fetchDeveloperLinks();
 
         return view;
+    }
+
+    /** Right-aligned apply button next to the Contributors heading; hidden for admins/moderators. */
+    private void setupApplyModeratorButton(View root) {
+        View btn = root.findViewById(R.id.btnApplyModerator);
+        if (btn == null) return;
+
+        String role = UserData.getInstance().getRole();
+        boolean isStaff = role != null && (role.equalsIgnoreCase("admin") || role.equalsIgnoreCase("moderator"));
+        if (isStaff) {
+            btn.setVisibility(View.GONE);
+            return;
+        }
+        btn.setVisibility(View.VISIBLE);
+        btn.setOnClickListener(v -> ModeratorApplyHelper.openApplyFlow(this));
     }
 
     private void fetchDeveloperLinks() {

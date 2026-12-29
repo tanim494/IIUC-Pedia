@@ -32,7 +32,7 @@ public class WebFragment extends Fragment {
     private String url;
     private WebView webView;
     private ProgressBar progressBar;
-    private FloatingActionButton fabShare, fabShareCommunity;
+    private FloatingActionButton fabShare;
 
     private FirebaseFirestore db;
     private String appUpdateLink;
@@ -62,16 +62,7 @@ public class WebFragment extends Fragment {
         webView = view.findViewById(R.id.webViewContainer);
         progressBar = view.findViewById(R.id.progressBar);
         fabShare = view.findViewById(R.id.fabShare);
-        fabShare.setOnClickListener(v -> shareCurrentPage());
-
-        // Share the currently loaded page into the Community Chat as a link attachment card.
-        fabShareCommunity = view.findViewById(R.id.fabShareCommunity);
-        fabShareCommunity.setOnClickListener(v -> {
-            String currentUrl = (webView != null && webView.getUrl() != null) ? webView.getUrl() : url;
-            String title = (webView != null && webView.getTitle() != null && !webView.getTitle().isEmpty())
-                    ? webView.getTitle() : currentUrl;
-            ShareToCommunityDialog.show(requireContext(), CommunityShare.TYPE_LINK, currentUrl, title);
-        });
+        fabShare.setOnClickListener(v -> showShareDialog());
 
         setupWebView();
         fetchAppConfig();
@@ -105,6 +96,32 @@ public class WebFragment extends Fragment {
                         appUpdateLink = documentSnapshot.getString("updateLink");
                     }
                 });
+    }
+
+    /** One share button, two destinations: Community Chat or an external app. */
+    private void showShareDialog() {
+        if (webView == null || webView.getUrl() == null) {
+            Toast.makeText(requireContext(), "Page not loaded yet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String currentUrl = webView.getUrl();
+        String title = (webView.getTitle() != null && !webView.getTitle().isEmpty())
+                ? webView.getTitle() : currentUrl;
+
+        String[] options = new String[]{
+                getString(R.string.share_to_community),
+                getString(R.string.share_external)
+        };
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.share_dialog_title)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        ShareToCommunityDialog.show(requireContext(), CommunityShare.TYPE_LINK, currentUrl, title);
+                    } else {
+                        shareCurrentPage();
+                    }
+                })
+                .show();
     }
 
     private void shareCurrentPage() {

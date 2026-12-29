@@ -363,15 +363,13 @@ public class HomeFragment extends Fragment {
     private void setUserData() {
         String userRole = UserData.getInstance().getRole();
 
-        if (userRole != null && userRole.equalsIgnoreCase("admin")) {
+        boolean isAdmin = userRole != null && userRole.equalsIgnoreCase("admin");
+        boolean isModerator = userRole != null && userRole.equalsIgnoreCase("moderator");
+        if (isAdmin || isModerator) {
             controlLayout.setVisibility(View.VISIBLE);
             adminBtn.setVisibility(View.VISIBLE);
             adminBtn.setOnClickListener(v -> openAdminMode());
 
-            uploadBtn.setVisibility(View.VISIBLE);
-            uploadBtn.setOnClickListener(v -> openFileUpload());
-        } else if (userRole != null && userRole.equalsIgnoreCase("moderator")) {
-            controlLayout.setVisibility(View.VISIBLE);
             uploadBtn.setVisibility(View.VISIBLE);
             uploadBtn.setOnClickListener(v -> openFileUpload());
         }

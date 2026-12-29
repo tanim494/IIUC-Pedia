@@ -48,7 +48,7 @@ public class PdfViewerFragment extends Fragment {
     private float[] matrixValues = new float[9];
     private ProgressBar loadingSpinner;
     private TextView tvPageCount;
-    private FloatingActionButton fabAction, fabShare, fabShareCommunity;
+    private FloatingActionButton fabAction, fabShare;
 
     private Uri localPdfUri = null;
 
@@ -83,7 +83,6 @@ public class PdfViewerFragment extends Fragment {
         tvPageCount = view.findViewById(R.id.tvPageCount);
         fabAction = view.findViewById(R.id.fabAction);
         fabShare = view.findViewById(R.id.fabShare);
-        fabShareCommunity = view.findViewById(R.id.fabShareCommunity);
         Toolbar toolbar = view.findViewById(R.id.pdfToolbar);
 
         if (getArguments() != null) {
@@ -117,26 +116,7 @@ public class PdfViewerFragment extends Fragment {
             }
         });
 
-        fabShare.setOnClickListener(v -> {
-            if (localPdfUri != null) {
-                sharePdfFile();
-            } else {
-                Toast.makeText(requireContext(),
-                        isImage ? R.string.attachment_not_ready : R.string.attachment_not_ready,
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        // Third action: share this resource into the Community Chat as an attachment card. Uses the
-        // known Storage URL from arguments (not the downloaded bytes), so it works before render too.
-        fabShareCommunity.setOnClickListener(v -> {
-            if (fileUrl != null && !fileUrl.isEmpty()) {
-                ShareToCommunityDialog.show(requireContext(),
-                        isImage ? CommunityShare.TYPE_IMAGE : CommunityShare.TYPE_PDF, fileUrl, fileName);
-            } else {
-                Toast.makeText(requireContext(), R.string.share_failed, Toast.LENGTH_SHORT).show();
-            }
-        });
+        fabShare.setOnClickListener(v -> showShareDialog());
 
         return view;
     }
@@ -200,7 +180,6 @@ public class PdfViewerFragment extends Fragment {
                         .onLoad(nbPages -> {
                             loadingSpinner.setVisibility(View.GONE);
                             if (fabShare != null) fabShare.setVisibility(View.VISIBLE);
-                            if (fabShareCommunity != null) fabShareCommunity.setVisibility(View.VISIBLE);
                         })
                         .onError(t -> {
                             loadingSpinner.setVisibility(View.GONE);
@@ -344,7 +323,6 @@ public class PdfViewerFragment extends Fragment {
                         imageView.setImageMatrix(imageMatrix);
                     });
                     if (fabShare != null) fabShare.setVisibility(View.VISIBLE);
-                    if (fabShareCommunity != null) fabShareCommunity.setVisibility(View.VISIBLE);
                 });
             } catch (Exception e) {
                 requireActivity().runOnUiThread(() -> {
@@ -378,6 +356,39 @@ public class PdfViewerFragment extends Fragment {
         if (ext.equals(".png")) return "image/png";
         if (ext.equals(".webp")) return "image/webp";
         return "image/jpeg";
+    }
+
+    private void showShareDialog() {
+        final String title = getString(R.string.share_dialog_title);
+        String[] options;
+        if (localPdfUri != null) {
+            options = new String[]{
+                    getString(R.string.share_to_community),
+                    getString(R.string.share_external)
+            };
+        } else {
+            options = new String[]{
+                    getString(R.string.share_to_community),
+                    getString(R.string.attachment_not_ready)
+            };
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(title)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        if (fileUrl != null && !fileUrl.isEmpty()) {
+                            ShareToCommunityDialog.show(requireContext(),
+                                    isImage ? CommunityShare.TYPE_IMAGE : CommunityShare.TYPE_PDF, fileUrl, fileName);
+                        } else {
+                            Toast.makeText(requireContext(), R.string.share_failed, Toast.LENGTH_SHORT).show();
+                        }
+                    } else if (localPdfUri != null) {
+                        sharePdfFile();
+                    } else {
+                        Toast.makeText(requireContext(), R.string.attachment_not_ready, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .show();
     }
 
     private void sharePdfFile() {

@@ -108,6 +108,7 @@
 
         <!-- ===================== Academic ===================== -->
         <TextView
+            android:id="@+id/sectionHeaderAcademic"
             style="@style/CatalogueCapLabel"
             android:text="@string/register_section_academic" />
 
@@ -158,6 +159,7 @@
 
         <!-- ===================== Contact ===================== -->
         <TextView
+            android:id="@+id/sectionHeaderContact"
             style="@style/CatalogueCapLabel"
             android:text="@string/profile_contact" />
 
@@ -184,6 +186,7 @@
 
         <!-- ===================== Display preferences ===================== -->
         <TextView
+            android:id="@+id/sectionHeaderPrefs"
             style="@style/CatalogueCapLabel"
             android:text="@string/profile_prefs" />
 
@@ -489,6 +492,50 @@
                 android:text="@string/profile_save"
                 app:cornerRadius="12dp" />
         </LinearLayout>
+
+        <!-- ===================== Moderator application (regular users only) ===================== -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/applyModeratorCard"
+            style="@style/CatalogueSheet"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/applyModeratorRow"
+                style="@style/CatalogueRow"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    style="@style/CatalogueRowIcon"
+                    android:backgroundTint="@color/accent_ai_soft"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_notification"
+                    app:tint="@color/accent_ai" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/CatalogueRowTitle"
+                        android:text="@string/profile_apply_moderator" />
+
+                    <TextView
+                        android:id="@+id/applyModeratorSub"
+                        style="@style/CatalogueRowSubtitle"
+                        android:text="@string/mod_app_apply_sub" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/CatalogueRowChevron"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_right"
+                    app:tint="@color/textSecondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logoutButton"

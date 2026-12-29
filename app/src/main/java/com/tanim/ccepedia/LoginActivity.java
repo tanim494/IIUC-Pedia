@@ -405,11 +405,38 @@ public class LoginActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    /** Paints the system status bar to match the catalogue spine band behind it. */
+    /**
+     * Paints the status bar area to match the catalogue spine band: on Android 15+ the system
+     * ignores setStatusBarColor under edge-to-edge, so the band itself is padded down by the
+     * status bar height and draws behind it instead.
+     */
     private void applySpineStatusBar() {
-        getWindow().setStatusBarColor(androidx.core.content.ContextCompat.getColor(this, R.color.header_band));
+        // Edge-to-edge is enforced on Android 15+; older versions keep the fitted window.
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(
+                getWindow(), android.os.Build.VERSION.SDK_INT < 35);
         androidx.core.view.WindowInsetsControllerCompat controller =
                 androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         controller.setAppearanceLightStatusBars(false);
+        if (android.os.Build.VERSION.SDK_INT < 35) {
+            getWindow().setStatusBarColor(androidx.core.content.ContextCompat.getColor(this, R.color.header_band));
+        }
+
+        if (android.os.Build.VERSION.SDK_INT < 35) return;
+        View headerBand = findViewById(R.id.headerBand);
+        if (headerBand == null) return;
+        final int baseTop = headerBand.getPaddingTop();
+        final int baseBottom = headerBand.getPaddingBottom();
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(headerBand, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            androidx.core.graphics.Insets ime = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.ime());
+            // Extra breathing room under the clock: the band content was sitting right against the bar.
+            int breathing = Math.round(14 * getResources().getDisplayMetrics().density);
+            v.setPadding(v.getPaddingLeft(), baseTop + bars.top + breathing, v.getPaddingRight(), baseBottom);
+            View scroll = findViewById(R.id.authScroll);
+            if (scroll != null) scroll.setPadding(0, 0, 0, Math.max(bars.bottom, ime.bottom));
+            return insets;
+        });
     }
 }

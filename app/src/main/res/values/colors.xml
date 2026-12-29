@@ -9,6 +9,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="menuText">#FFFFFFFF</color>
     <color name="Red">#FF0000</color>
+    <color name="RedLight">#26FF0000</color>
 
     <!-- === Cool Academic brand === -->
     <!-- Emerald — reserved for primary actions -->

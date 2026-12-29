@@ -4,12 +4,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/backgroundColor"
-    android:fitsSystemWindows="true">
+    android:background="@color/backgroundColor">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/authScroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
@@ -26,7 +27,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="24dp"
-                android:paddingTop="36dp"
+                android:paddingTop="14dp"
                 android:paddingEnd="24dp"
                 android:paddingBottom="30dp">
 
@@ -44,17 +45,6 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/accessionEyebrow"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/manrope_semibold"
-                        android:letterSpacing="0.12"
-                        android:text="@string/login_eyebrow"
-                        android:textAllCaps="true"
-                        android:textColor="@color/on_header_band_muted"
-                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/welcomeTitle"

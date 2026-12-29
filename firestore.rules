@@ -70,6 +70,29 @@ service cloud.firestore {
       allow delete: if signedIn() && isAdminOrModerator(request.auth.uid);
     }
 
+    match /moderator_applications/{uid} {
+      // Any signed-in user can apply (write own doc)
+      allow read: if signedIn() && (
+        isAdminOrModerator(request.auth.uid)
+        || request.auth.uid == uid
+      );
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.applicantId == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.applicantName is string
+        && request.resource.data.message is string;
+      // Owner may re-apply only after a rejection; all other status changes are admin/moderator only.
+      allow update: if signedIn() && (
+        isAdminOrModerator(request.auth.uid)
+        || (request.auth.uid == uid
+            && resource.data.status == 'rejected'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.applicantId == uid
+            && request.resource.data.message is string)
+      );
+      allow delete: if false;
+    }
+
     match /viewCounter/{id} {
       allow read, write: if signedIn();
     }

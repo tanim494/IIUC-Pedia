@@ -43,6 +43,9 @@ public class ProfileFragment extends Fragment {
     private EditText nameEdit, idEdit, phoneEdit, profileLinkEdit;
     private AutoCompleteTextView semesterEdit, departmentEdit;
     private Button editButton, logoutButton, saveButton, btnChangeProfileImage;
+    private View applyModeratorCard, applyModeratorRow;
+    private TextView applyModeratorSub;
+    private View sectionHeaderAcademic, sectionHeaderContact, sectionHeaderPrefs;
     private View academicInfoCard, contactInfoCard, statsCard, editModeLayout, displayPrefsCard, routinePrefContent, profileLinkInputLayout, profileImageUploadLayout, profileHeaderCard;
     private ImageView profileImage, profileImagePreview;
     private SwitchMaterial switchShowDate, switchShowSalat, switchShowRoutine;
@@ -95,6 +98,12 @@ public class ProfileFragment extends Fragment {
         profileImagePreview = view.findViewById(R.id.profileImagePreview);
         profileImage = view.findViewById(R.id.profileImage);
         profileHeaderCard = view.findViewById(R.id.profileHeaderCard);
+        applyModeratorCard = view.findViewById(R.id.applyModeratorCard);
+        applyModeratorRow = view.findViewById(R.id.applyModeratorRow);
+        applyModeratorSub = view.findViewById(R.id.applyModeratorSub);
+        sectionHeaderAcademic = view.findViewById(R.id.sectionHeaderAcademic);
+        sectionHeaderContact = view.findViewById(R.id.sectionHeaderContact);
+        sectionHeaderPrefs = view.findViewById(R.id.sectionHeaderPrefs);
         switchShowDate = view.findViewById(R.id.switchShowDate);
         switchShowSalat = view.findViewById(R.id.switchShowSalat);
         switchShowRoutine = view.findViewById(R.id.switchShowRoutine);
@@ -127,7 +136,32 @@ public class ProfileFragment extends Fragment {
             statsCard.setVisibility(View.GONE);
         }
 
+        setupModeratorApplication(canViewMetrics);
+
         return view;
+    }
+
+    /** Regular users see an apply row; admins/moderators do not. */
+    private void setupModeratorApplication(boolean canViewMetrics) {
+        if (canViewMetrics) {
+            applyModeratorCard.setVisibility(View.GONE);
+            return;
+        }
+        applyModeratorCard.setVisibility(View.VISIBLE);
+        loadModeratorApplicationStatus();
+        applyModeratorRow.setOnClickListener(v -> ModeratorApplyHelper.openApplyFlow(this));
+    }
+
+    private void loadModeratorApplicationStatus() {
+        ModeratorApplyHelper.loadStatus(status -> {
+            if (!isAdded() || applyModeratorSub == null) return;
+            if (status == null) {
+                applyModeratorSub.setText(R.string.mod_app_apply_sub);
+            } else {
+                applyModeratorSub.setText(getString(R.string.mod_app_already_submitted,
+                        ModeratorApplyHelper.capitalizeStatus(status)));
+            }
+        });
     }
 
     private void loadUserData() {
@@ -172,6 +206,13 @@ public class ProfileFragment extends Fragment {
 
 
 
+    private void setSectionHeadersVisible(boolean visible) {
+        int v = visible ? View.VISIBLE : View.GONE;
+        if (sectionHeaderAcademic != null) sectionHeaderAcademic.setVisibility(v);
+        if (sectionHeaderContact != null) sectionHeaderContact.setVisibility(v);
+        if (sectionHeaderPrefs != null) sectionHeaderPrefs.setVisibility(v);
+    }
+
     private void switchToEditMode() {
         academicInfoCard.setVisibility(View.GONE);
         contactInfoCard.setVisibility(View.GONE);
@@ -179,6 +220,8 @@ public class ProfileFragment extends Fragment {
         displayPrefsCard.setVisibility(View.GONE);
         logoutButton.setVisibility(View.GONE);
         profileHeaderCard.setVisibility(View.GONE);
+        if (applyModeratorCard != null) applyModeratorCard.setVisibility(View.GONE);
+        setSectionHeadersVisible(false);
         editModeLayout.setVisibility(View.VISIBLE);
 
         String[] SEMESTERS = new String[] {"1", "2", "3", "4", "5", "6", "7", "8", "Outgoing"};
@@ -253,13 +296,15 @@ public class ProfileFragment extends Fragment {
         displayPrefsCard.setVisibility(View.VISIBLE);
         logoutButton.setVisibility(View.VISIBLE);
         profileHeaderCard.setVisibility(View.VISIBLE);
-
         loadProfileImageViewMode();
 
         boolean canViewMetrics = UserData.getInstance().getRole() != null &&
                 (UserData.getInstance().getRole().equalsIgnoreCase("admin") ||
                         UserData.getInstance().getRole().equalsIgnoreCase("moderator"));
-
+        if (applyModeratorCard != null) {
+            applyModeratorCard.setVisibility(canViewMetrics ? View.GONE : View.VISIBLE);
+        }
+        setSectionHeadersVisible(true);
         if (canViewMetrics) {
             statsCard.setVisibility(View.VISIBLE);
         }
