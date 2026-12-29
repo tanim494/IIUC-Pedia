@@ -136,6 +136,42 @@
                 <View style="@style/CatalogueRule" />
 
                 <LinearLayout
+                    android:id="@+id/btnSendNotification"
+                    style="@style/CatalogueRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_tracker_soft"
+                        android:contentDescription="@string/admin_send_notification"
+                        android:src="@drawable/ic_notification"
+                        app:tint="@color/accent_tracker" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/CatalogueRowTitle"
+                            android:text="@string/admin_send_notification" />
+
+                        <TextView
+                            style="@style/CatalogueRowSubtitle"
+                            android:text="@string/admin_send_notification_sub" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/CatalogueRowChevron"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_right"
+                        app:tint="@color/textSecondary" />
+                </LinearLayout>
+                <View style="@style/CatalogueRule" />
+
+                <LinearLayout
                     android:id="@+id/btnModeratorApps"
                     style="@style/CatalogueRow"
                     android:clickable="true"

@@ -12,7 +12,7 @@ import androidx.fragment.app.Fragment;
 
 public class AdminFragment extends Fragment {
 
-    private View btnBatchLinks, btnDriveLinks, btnMessages, btnBusSchedule, btnAppConfig, btnUserList, btnModeratorApps;
+    private View btnBatchLinks, btnDriveLinks, btnMessages, btnBusSchedule, btnAppConfig, btnUserList, btnModeratorApps, btnSendNotification;
 
     @Nullable
     @Override
@@ -29,6 +29,7 @@ public class AdminFragment extends Fragment {
         btnBusSchedule = view.findViewById(R.id.btnBusSchedule);
         btnAppConfig = view.findViewById(R.id.btnAppConfig);
         btnModeratorApps = view.findViewById(R.id.btnModeratorApps);
+        btnSendNotification = view.findViewById(R.id.btnSendNotification);
 
         btnUserList.setOnClickListener(v -> replaceFragment(new AdminUserListFragment()));
         btnBatchLinks.setOnClickListener(v -> replaceFragment(new AdminBatchLinkFragment()));
@@ -37,6 +38,7 @@ public class AdminFragment extends Fragment {
         btnBusSchedule.setOnClickListener(v -> replaceFragment(new AdminBusFragment()));
         btnAppConfig.setOnClickListener(v -> replaceFragment(new AdminConfigFragment()));
         btnModeratorApps.setOnClickListener(v -> replaceFragment(new AdminModeratorAppsFragment()));
+        btnSendNotification.setOnClickListener(v -> replaceFragment(new AdminSendNotificationFragment()));
 
         // Moderators only get the Content section; People and System stay admin-only.
         String role = UserData.getInstance().getRole();

@@ -15,3 +15,5 @@ B2_BUCKET = "iiuc-pedia-storage"
 # Secrets to set via `npx wrangler secret put`:
 # - B2_KEY_ID
 # - B2_APP_KEY
+# - FIREBASE_CLIENT_EMAIL  (service account client_email, for /notify push sending)
+# - FIREBASE_PRIVATE_KEY   (service account private_key PEM, for /notify push sending)

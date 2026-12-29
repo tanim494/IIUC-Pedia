@@ -384,4 +384,24 @@
     <string name="admin_moderator_apps_sub">Review and manage applicant requests</string>
     <string name="profile_apply_moderator">Apply to be Moderator</string>
     <string name="profile_moderator_status">Moderator application: %s</string>
+
+    <!-- Push notifications -->
+    <string name="admin_send_notification">Send notification</string>
+    <string name="admin_send_notification_sub">Push a message to every app user</string>
+    <string name="notify_title_hint">Title (optional)</string>
+    <string name="notify_message_hint">Message</string>
+    <string name="notify_send">Send notification</string>
+    <string name="notify_sending">Sending…</string>
+    <string name="notify_sent">Notification sent</string>
+    <string name="notify_message_required">Please write a message</string>
+    <string name="notify_hint">Sent to everyone using the app. Keep it short and useful: it shows as a system notification.</string>
+    <string name="notify_url_hint">Link to open on tap (optional)</string>
+    <string name="notify_url_invalid">Link must start with http:// or https://</string>
+    <string name="notify_mention_title">%1$s mentioned you</string>
+    <string name="contributor_files">Files uploaded by %1$s</string>
+    <string name="contributor_files_empty">No files uploaded yet</string>
+    <string name="contributor_files_error">Could not load files right now</string>
+    <string name="contributor_files_count">%1$d files</string>
+    <string name="sort_newest">Sort: Newest</string>
+    <string name="sort_az">Sort: A-Z</string>
 </resources>

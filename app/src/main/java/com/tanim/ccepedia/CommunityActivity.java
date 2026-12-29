@@ -110,6 +110,11 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
     // Display name -> student ID for mentions picked this session; reconciled against the text at send.
     private final LinkedHashMap<String, String> pendingMentions = new LinkedHashMap<>();
 
+    /** True while the chat screen is in the foreground, so push arrives silently if already here. */
+    private static volatile boolean chatVisible = false;
+
+    public static boolean isChatVisible() { return chatVisible; }
+
     private final String currentUserEmail = UserData.getInstance().getEmail();
     private final String currentStudentId = UserData.getInstance().getStudentId();
     private final String currentUserName = UserData.getInstance().getName();
@@ -724,6 +729,10 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
                     pendingMentions.clear();
                     hideMentionSuggestions();
                     cancelReply();
+
+                    // Push: _mentions_ get a targeted alert, everyone else a general chat notice.
+                    PushClient.notifyChatMessage(currentUserName, currentStudentId,
+                            messageText, mentionIds, null);
                 })
                 .addOnFailureListener(e -> {
                     Log.e(TAG, "Error sending message", e);
@@ -873,8 +882,15 @@ public class CommunityActivity extends AppCompatActivity implements MessageInter
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        chatVisible = true;
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
+        chatVisible = false;
         // Leaving the chat means everything currently loaded has been seen — stamp "now" so the
         // Home unread badge reads zero on return. Own just-sent messages fall at/under this too.
         if (currentStudentId != null) {

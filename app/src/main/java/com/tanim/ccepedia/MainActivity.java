@@ -107,6 +107,8 @@ public class MainActivity extends AppCompatActivity {
 
         checkForNotificationPermission();
         FirebaseMessaging.getInstance().subscribeToTopic("notification");
+        FirebaseMessaging.getInstance().subscribeToTopic("chat");
+        saveFcmToken();
 
         cleanupStaleApk(); // downloaded update APK is temporary — clear any leftover from a prior run
         fetchUserDataFromFirestore();
@@ -624,6 +626,22 @@ public class MainActivity extends AppCompatActivity {
         if (dir == null) return;
         File apk = new File(dir, APK_FILE_NAME);
         if (apk.exists()) apk.delete();
+    }
+
+    /** Persists this device's FCM registration token so chat @mentions can target the user. */
+    private void saveFcmToken() {
+        FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(token -> storeFcmToken(token))
+                .addOnFailureListener(e -> { /* non-fatal: mentions fall back to silent */ });
+        FirebaseMessaging.getInstance().setAutoInitEnabled(true);
+    }
+
+    private void storeFcmToken(String token) {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null || token == null || token.isEmpty()) return;
+        FirebaseFirestore.getInstance().collection("users").document(uid)
+                .update("fcmToken", token)
+                .addOnFailureListener(e -> { /* tolerate transient update failure */ });
     }
 
     private void checkForNotificationPermission() {

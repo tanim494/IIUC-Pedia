@@ -1,10 +1,12 @@
 /**
- * Cloudflare Worker proxy for Backblaze B2 (S3-compatible API) + Firebase Auth.
+ * Cloudflare Worker proxy for Backblaze B2 (S3-compatible API) + Firebase Auth + FCM send.
  *
  * Routes:
  *   GET/HEAD /file/<key>         - Publicly streams file from private B2 bucket (Bandwidth Alliance = $0 egress)
  *   POST/PUT /upload?path=<key>  - Verifies Firebase ID token and uploads body to B2
  *   DELETE   /delete?path=<key>  - Verifies Firebase ID token + Firestore role/ownership and deletes from B2
+ *   POST     /notify             - Admin-only broadcast push to topic "notification" (FCM HTTP v1)
+ *   POST     /notify/chat        - Signed-in user: new community chat message or @mention pushes
  *   GET      /health             - Simple health check
  */
 
@@ -29,6 +31,14 @@ export default {
     try {
       if (pathname === "/health" && request.method === "GET") {
         return json({ ok: true, configured: isConfigured(env) });
+      }
+
+      if (pathname === "/notify" && request.method === "POST") {
+        return handleNotify(request, env);
+      }
+
+      if (pathname === "/notify/chat" && request.method === "POST") {
+        return handleNotifyChat(request, env);
       }
 
       if (!isConfigured(env)) {
@@ -67,6 +77,15 @@ function isConfigured(env) {
       env.B2_BUCKET &&
       env.B2_KEY_ID &&
       env.B2_APP_KEY
+  );
+}
+
+/** Push sending needs the Firebase service-account credentials to mint an OAuth token. */
+function isPushConfigured(env) {
+  return Boolean(
+    env.FIREBASE_PROJECT_ID &&
+      env.FIREBASE_CLIENT_EMAIL &&
+      env.FIREBASE_PRIVATE_KEY
   );
 }
 
@@ -589,4 +608,251 @@ function bytesToHex(bytes) {
   return Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+}
+// ---- FCM push sending (service account + FCM HTTP v1 API) ----
+
+/** Mints a short-lived OAuth2 access token from the Firebase service account. */
+async function getFcmAccessToken(env) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "RS256", typ: "JWT" };
+  const payload = {
+    iss: env.FIREBASE_CLIENT_EMAIL,
+    scope: "https://www.googleapis.com/auth/firebase.messaging",
+    aud: "https://oauth2.googleapis.com/token",
+    iat: now,
+    exp: now + 3600,
+  };
+  const signingInput =
+    `${base64UrlEncode(JSON.stringify(header))}.${base64UrlEncode(JSON.stringify(payload))}`;
+
+  const pemBody = (env.FIREBASE_PRIVATE_KEY || "")
+    .replace(/\\n/g, "\n")
+    .replace(/-----BEGIN PRIVATE KEY-----/, "")
+    .replace(/-----END PRIVATE KEY-----/, "")
+    .replace(/\s+/g, "");
+  const binary = Uint8Array.from(atob(pemBody), (c) => c.charCodeAt(0));
+
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    binary,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    key,
+    new TextEncoder().encode(signingInput)
+  );
+
+  const jwt = `${signingInput}.${base64UrlEncode(new Uint8Array(signature))}`;
+
+  const resp = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt,
+    }),
+  });
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => "");
+    throw new Error(`OAuth token failed (${resp.status}): ${errText.slice(0, 200)}`);
+  }
+  const data = await resp.json();
+  return data.access_token;
+}
+
+function base64UrlEncode(input) {
+  const bytes =
+    typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function sendFcmMessage(env, accessToken, message) {
+  const url = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(
+    env.FIREBASE_PROJECT_ID
+  )}/messages:send`;
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ message }),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const errMsg = data?.error?.message || `FCM send failed (${resp.status})`;
+    return { ok: false, error: errMsg };
+  }
+  return { ok: true };
+}
+
+async function fetchUserDoc(projectId, token, uid) {
+  const docUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/(default)/documents/users/${encodeURIComponent(uid)}`;
+  const resp = await fetch(docUrl, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!resp.ok) return null;
+  const doc = await resp.json();
+  const fields = doc.fields || {};
+  return {
+    role: fields.role?.stringValue || "",
+    studentId: fields.id?.stringValue || "",
+    fcmToken: fields.fcmToken?.stringValue || "",
+    name: fields.name?.stringValue || "",
+  };
+}
+
+async function handleNotify(request, env) {
+  const auth = await authenticateFirebaseRequest(request, env);
+  if (!auth.ok) return json({ error: auth.error }, 401);
+
+  const user = await fetchUserDoc(env.FIREBASE_PROJECT_ID, auth.token, auth.uid);
+  if (!user || (user.role !== "admin" && user.role !== "moderator")) {
+    return json({ error: "Admin or moderator role required." }, 403);
+  }
+
+  if (!isPushConfigured(env)) {
+    return json({ error: "Push sending is not configured on the worker." }, 500);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid JSON body." }, 400);
+  }
+  const title = String(body?.title || "").trim();
+  const messageText = String(body?.message || "").trim();
+  let url = String(body?.url || "").trim();
+  if (!messageText) return json({ error: "Message is required." }, 400);
+  if (messageText.length > 500) return json({ error: "Message too long (max 500 chars)." }, 400);
+  // Auto-prepend https:// if the user forgot it:
+  if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+  if (url.length > 1000) return json({ error: "URL is too long." }, 400);
+
+  // Data-only so the app builds the notification itself and can route the tap:
+  // to the URL when one is given, otherwise to the app.
+  const data = {
+    source: "admin_broadcast",
+    title: title || "IIUC Pedia",
+    body: messageText,
+  };
+  if (url) data.url = url;
+
+  const accessToken = await getFcmAccessToken(env);
+  const result = await sendFcmMessage(env, accessToken, {
+    topic: "notification",
+    data,
+    android: { priority: "high" },
+  });
+  if (!result.ok) return json({ error: result.error }, 502);
+  return json({ ok: true });
+}
+
+async function handleNotifyChat(request, env) {
+  const auth = await authenticateFirebaseRequest(request, env);
+  if (!auth.ok) return json({ error: auth.error }, 401);
+
+  if (!isPushConfigured(env)) {
+    return json({ error: "Push sending is not configured on the worker." }, 500);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid JSON body." }, 400);
+  }
+
+  const senderName = String(body?.senderName || "").trim();
+  const messageText = String(body?.messageText || "").trim();
+  const mentions = Array.isArray(body?.mentions)
+    ? body.mentions.map((m) => String(m).trim()).filter(Boolean)
+    : [];
+
+  if (!messageText) return json({ error: "Message is required." }, 400);
+  if (messageText.length > 2000) return json({ error: "Message too long." }, 400);
+
+  const accessToken = await getFcmAccessToken(env);
+  const preview = messageText.length > 200 ? messageText.slice(0, 200) + "…" : messageText;
+
+  // Only @mentioned users are notified. Messages without mentions send no push at all.
+  if (mentions.length === 0) {
+    return json({ ok: true, sent: 0 });
+  }
+
+  // Each mention is pushed directly to that user's device token.
+  const tokens = [];
+  for (const studentId of [...new Set(mentions)]) {
+    const matches = await queryUsersByStudentId(env.FIREBASE_PROJECT_ID, auth.token, studentId);
+    for (const m of matches) {
+      if (m.fcmToken) tokens.push(m.fcmToken);
+    }
+  }
+
+  const data = {
+    source: "chat_mention",
+    senderUid: auth.uid,
+    senderName: senderName || "Community Chat",
+    body: preview,
+  };
+
+  let sent = 0;
+  for (const token of [...new Set(tokens)]) {
+    const result = await sendFcmMessage(env, accessToken, {
+      token,
+      data,
+      android: { priority: "high" },
+    });
+    if (result.ok) sent += 1;
+  }
+  return json({ ok: true, sent });
+}
+
+/** Looks up user docs whose student ID ("id" field) matches, returning their FCM tokens. */
+async function queryUsersByStudentId(projectId, token, studentId) {
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/(default)/documents:runQuery`;
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "users" }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "id" },
+            op: "EQUAL",
+            value: { stringValue: studentId },
+          },
+        },
+      },
+    }),
+  });
+  if (!resp.ok) return [];
+  const rows = await resp.json().catch(() => []);
+  if (!Array.isArray(rows)) return [];
+  const out = [];
+  for (const row of rows) {
+    const fields = row?.document?.fields;
+    if (!fields) continue;
+    const docName = row.document.name || "";
+    const uid = docName.slice(docName.lastIndexOf("/") + 1);
+    out.push({
+      uid,
+      fcmToken: fields.fcmToken?.stringValue || "",
+    });
+  }
+  return out;
 }

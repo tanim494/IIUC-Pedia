@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.ArrayList;
 
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 public class DeveloperFragment extends Fragment {
     private LinearLayout moderatorListContainer;
@@ -317,7 +319,7 @@ public class DeveloperFragment extends Fragment {
         }
     }
 
-    /** Bottom-sheet profile viewer: photo, name, role, student ID, views and a link action. */
+    /** Bottom-sheet profile viewer: photo, name, role, student ID, views, files and a link action. */
     private void showProfileViewerSheet(AppUser user) {
         if (!isAdded() || getContext() == null) return;
 
@@ -332,6 +334,11 @@ public class DeveloperFragment extends Fragment {
         TextView id = content.findViewById(R.id.sheetProfileId);
         TextView views = content.findViewById(R.id.sheetProfileViews);
         View linkButton = content.findViewById(R.id.sheetProfileLinkBtn);
+        RecyclerView filesRecycler = content.findViewById(R.id.sheetFilesRecycler);
+        TextView filesHeader = content.findViewById(R.id.sheetFilesHeader);
+        TextView filesEmpty = content.findViewById(R.id.sheetFilesEmpty);
+        TextView filesSort = content.findViewById(R.id.sheetFilesSort);
+        filesHeader.setText(getString(R.string.contributor_files, user.name));
 
         name.setText(user.name);
         role.setText(user.role);
@@ -377,6 +384,80 @@ public class DeveloperFragment extends Fragment {
         } else {
             linkButton.setVisibility(View.GONE);
         }
+
+        // Files section: query uploaded files by contributor
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        db.collectionGroup("files")
+                .whereEqualTo("uploaderStudentId", user.studentId)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    List<FileItem> fileList = new ArrayList<>();
+                    for (QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        String docId = doc.getId();
+                        String fileName = doc.getString("fileName");
+                        String url = doc.getString("url");
+                        String uploaderStudentId = doc.getString("uploaderStudentId");
+                        String uploaderUid = doc.getString("uploaderUid");
+                        if (fileName != null && url != null) {
+                            FileItem item = new FileItem(docId, fileName, url, user.name);
+                            item.setUploaderStudentId(uploaderStudentId);
+                            item.setUploaderUid(uploaderUid);
+                            Long uploadedAt = doc.getLong("uploadedAt");
+                            if (uploadedAt != null) item.setUploadedAt(uploadedAt);
+                            fileList.add(item);
+                        }
+                    }
+                    // Default order: newest first; toggle switches to A-Z.
+                    java.util.Collections.sort(fileList, (a, b) -> Long.compare(b.getUploadedAt(), a.getUploadedAt()));
+
+                    if (fileList.isEmpty()) {
+                        filesRecycler.setVisibility(View.GONE);
+                        filesEmpty.setVisibility(View.VISIBLE);
+                        filesHeader.setVisibility(View.GONE);
+                    } else {
+                        filesRecycler.setVisibility(View.VISIBLE);
+                        filesEmpty.setVisibility(View.GONE);
+                        filesHeader.setVisibility(View.VISIBLE);
+                        FileItemAdapterViewer adapter = new FileItemAdapterViewer(new FileItemAdapterViewer.OnFileClickListener() {
+                            @Override
+                            public void onFileClick(FileItem item) {
+                                sheet.dismiss();
+                                PdfViewerFragment fragment = PdfViewerFragment.newInstance(
+                                        item.getUrl(), item.getFileName(), item.getUploaderStudentId());
+                                getParentFragmentManager()
+                                        .beginTransaction()
+                                        .replace(R.id.Midcontainer, fragment)
+                                        .addToBackStack(null)
+                                        .commit();
+                            }
+                        });
+                        filesRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+                        filesRecycler.setAdapter(adapter);
+                        adapter.submitList(fileList);
+
+                        // Sort toggle in the section header: Newest (default) -> A-Z -> back.
+                        filesSort.setVisibility(View.VISIBLE);
+                        final boolean[] alphabetical = {false};
+                        filesSort.setText(R.string.sort_newest);
+                        filesSort.setOnClickListener(v -> {
+                            alphabetical[0] = !alphabetical[0];
+                            if (alphabetical[0]) {
+                                fileList.sort((a, b) -> a.getFileName().compareToIgnoreCase(b.getFileName()));
+                                filesSort.setText(R.string.sort_az);
+                            } else {
+                                fileList.sort((a, b) -> Long.compare(b.getUploadedAt(), a.getUploadedAt()));
+                                filesSort.setText(R.string.sort_newest);
+                            }
+                            adapter.submitList(new ArrayList<>(fileList));
+                        });
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    filesRecycler.setVisibility(View.GONE);
+                    filesHeader.setVisibility(View.GONE);
+                    filesEmpty.setText(R.string.contributor_files_error);
+                    filesEmpty.setVisibility(View.VISIBLE);
+                });
 
         sheet.show();
     }

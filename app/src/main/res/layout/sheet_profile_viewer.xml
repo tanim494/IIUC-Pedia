@@ -1,145 +1,209 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:background="@color/surfaceColor"
-    android:orientation="vertical"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="28dp">
+    android:fillViewport="true">
 
-    <View
-        android:layout_width="44dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="20dp"
-        android:background="@color/dividerColor" />
-
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="104dp"
-        android:layout_height="104dp"
-        android:layout_gravity="center_horizontal"
-        app:cardBackgroundColor="@color/backgroundColor"
-        app:cardCornerRadius="52dp"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/dividerColor"
-        app:strokeWidth="1dp">
-
-        <ImageView
-            android:id="@+id/sheetProfileImage"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/profile_picture"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_profile"
-            app:tint="@color/textSecondary" />
-    </com.google.android.material.card.MaterialCardView>
-
-    <TextView
-        android:id="@+id/sheetProfileName"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:fontFamily="@font/space_grotesk_bold"
-        android:gravity="center"
-        android:textColor="@color/textPrimary"
-        android:textSize="22sp"
-        tools:text="Md. Tanim" />
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="48dp">
 
-    <TextView
-        android:id="@+id/sheetProfileRole"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="6dp"
-        android:background="@drawable/bg_index_tab"
-        android:fontFamily="@font/manrope_semibold"
-        android:letterSpacing="0.06"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="3dp"
-        android:textAllCaps="true"
-        android:textColor="@color/textSecondary"
-        android:textSize="10sp"
-        tools:text="Moderator" />
+        <View
+            android:layout_width="44dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="20dp"
+            android:background="@color/dividerColor" />
 
-    <com.google.android.material.card.MaterialCardView
-        style="@style/CatalogueSheet"
-        android:layout_marginTop="20dp">
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:layout_gravity="center_horizontal"
+            app:cardBackgroundColor="@color/backgroundColor"
+            app:cardCornerRadius="52dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/dividerColor"
+            app:strokeWidth="1dp">
 
+            <ImageView
+                android:id="@+id/sheetProfileImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/profile_picture"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_profile"
+                app:tint="@color/textSecondary" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/sheetProfileName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/space_grotesk_bold"
+            android:gravity="center"
+            android:textColor="@color/textPrimary"
+            android:textSize="22sp"
+            tools:text="Md. Tanim" />
+
+        <TextView
+            android:id="@+id/sheetProfileRole"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_index_tab"
+            android:fontFamily="@font/manrope_semibold"
+            android:letterSpacing="0.06"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:textAllCaps="true"
+            android:textColor="@color/textSecondary"
+            android:textSize="10sp"
+            tools:text="Moderator" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/CatalogueSheet"
+            android:layout_marginTop="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout style="@style/CatalogueRow">
+
+                    <ImageView
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_community_soft"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_id"
+                        app:tint="@color/accent_community" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/CatalogueRowSubtitle"
+                            android:layout_marginTop="0dp"
+                            android:text="@string/student_id" />
+
+                        <TextView
+                            android:id="@+id/sheetProfileId"
+                            style="@style/CatalogueRowTitle"
+                            android:layout_marginTop="2dp"
+                            tools:text="E221013" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View style="@style/CatalogueRule" />
+
+                <LinearLayout style="@style/CatalogueRow">
+                    <ImageView
+                        style="@style/CatalogueRowIcon"
+                        android:backgroundTint="@color/accent_resources_soft"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_semester"
+                        app:tint="@color/accent_resources" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/CatalogueRowSubtitle"
+                            android:layout_marginTop="0dp"
+                            android:text="@string/viewer_views" />
+
+                        <TextView
+                            android:id="@+id/sheetProfileViews"
+                            style="@style/CatalogueRowTitle"
+                            android:layout_marginTop="2dp"
+                            tools:text="1,204 views" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sheetProfileLinkBtn"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="24dp"
+            android:text="@string/viewer_open_profile"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_link"
+            app:iconGravity="textStart" />
+
+        <!-- Files section -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <LinearLayout style="@style/CatalogueRow">
+            <TextView
+                android:id="@+id/sheetFilesHeader"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/manrope_semibold"
+                android:textColor="@color/textPrimary"
+                android:textSize="16sp"
+                tools:text="Files uploaded by Tanim" />
 
-                <ImageView
-                    style="@style/CatalogueRowIcon"
-                    android:backgroundTint="@color/accent_community_soft"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_id"
-                    app:tint="@color/accent_community" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        style="@style/CatalogueRowSubtitle"
-                        android:layout_marginTop="0dp"
-                        android:text="@string/student_id" />
-
-                    <TextView
-                        android:id="@+id/sheetProfileId"
-                        style="@style/CatalogueRowTitle"
-                        android:layout_marginTop="2dp"
-                        tools:text="E221013" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <View style="@style/CatalogueRule" />
-
-            <LinearLayout style="@style/CatalogueRow">
-
-                <ImageView
-                    style="@style/CatalogueRowIcon"
-                    android:backgroundTint="@color/accent_resources_soft"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_semester"
-                    app:tint="@color/accent_resources" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        style="@style/CatalogueRowSubtitle"
-                        android:layout_marginTop="0dp"
-                        android:text="@string/viewer_views" />
-
-                    <TextView
-                        android:id="@+id/sheetProfileViews"
-                        style="@style/CatalogueRowTitle"
-                        android:layout_marginTop="2dp"
-                        tools:text="1,204 views" />
-                </LinearLayout>
-            </LinearLayout>
+            <TextView
+                android:id="@+id/sheetFilesSort"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:fontFamily="@font/manrope_semibold"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="@string/sort_newest"
+                android:textColor="@color/accent_resources"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:visibility="visible" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/sheetProfileLinkBtn"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="18dp"
-        android:text="@string/viewer_open_profile"
-        app:cornerRadius="12dp"
-        app:icon="@drawable/ic_link"
-        app:iconGravity="textStart" />
-</LinearLayout>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/sheetFilesRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/sheetFilesEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/manrope_regular"
+            android:gravity="center"
+            android:text="@string/contributor_files_empty"
+            android:textColor="@color/textSecondary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
