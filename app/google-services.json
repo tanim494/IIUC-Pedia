@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "73240871430-ik2f78h2191heirmo6iqs5ru6c7lldq6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tanim.ccepedia",
+            "certificate_hash": "a5e0e9db035b44be7208abf3bc883943b5ebc0e1"
+          }
+        },
+        {
           "client_id": "73240871430-lc9i41s29fneka0ho7m36dg98gogaikm.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

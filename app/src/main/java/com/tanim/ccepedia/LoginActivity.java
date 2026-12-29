@@ -73,7 +73,7 @@ public class LoginActivity extends AppCompatActivity {
         // Google Sign-In: request id token + email + profile so we can match the user
         // to their existing Firestore document (keyed by Firebase uid).
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(getString(R.string.default_web_client_id))
+                .requestIdToken(getString(R.string.google_sign_in_client_id))
                 .requestEmail()
                 .build();
         googleSignInClient = GoogleSignIn.getClient(this, gso);

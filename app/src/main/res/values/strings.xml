@@ -404,5 +404,6 @@
     <string name="contributor_files_count">%1$d files</string>
     <string name="sort_newest">Sort: Newest</string>
     <string name="sort_az">Sort: A-Z</string>
-<string name="default_web_client_id">73240871430-lc9i41s29fneka0ho7m36dg98gogaikm.apps.googleusercontent.com</string>
+    <string name="default_web_client_id">73240871430-lc9i41s29fneka0ho7m36dg98gogaikm.apps.googleusercontent.com</string>
+    <string name="google_sign_in_client_id">73240871430-lc9i41s29fneka0ho7m36dg98gogaikm.apps.googleusercontent.com</string>
 </resources>
