@@ -3,6 +3,7 @@ package com.tanim.ccepedia;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -73,7 +74,7 @@ public class LoginActivity extends AppCompatActivity {
         // Google Sign-In: request id token + email + profile so we can match the user
         // to their existing Firestore document (keyed by Firebase uid).
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(getString(R.string.google_sign_in_client_id))
+                .requestIdToken(getString(R.string.default_web_client_id))
                 .requestEmail()
                 .build();
         googleSignInClient = GoogleSignIn.getClient(this, gso);
@@ -82,7 +83,10 @@ public class LoginActivity extends AppCompatActivity {
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
                     Intent data = result.getData();
-                    if (data == null) return;
+                    if (data == null) {
+                        googleSignInButton.setEnabled(true);
+                        return;
+                    }
                     try {
                         GoogleSignInAccount account = GoogleSignIn
                                 .getSignedInAccountFromIntent(data)
@@ -96,19 +100,24 @@ public class LoginActivity extends AppCompatActivity {
                     } catch (ApiException e) {
                         googleSignInButton.setEnabled(true);
                         int statusCode = e.getStatusCode();
-                        // 12501 = SIGN_IN_REQUIRED (picker cancelled or nothing selected) — silent.
-                        // Only alert for genuine failures (network error = 7, internal = 13, unknown).
+                        Log.e("GoogleSignIn", "ApiException status=" + statusCode, e);
+                        // 12501 = SIGN_IN_CANCELLED (picker cancelled or nothing selected) — silent.
+                        // Only alert for genuine failures.
                         if (statusCode != 12501 && statusCode != CommonStatusCodes.SUCCESS
                                 && statusCode != CommonStatusCodes.NETWORK_ERROR) {
-                            showAlert("Google Sign-In failed. Please try again.");
+                            showAlert("Google Sign-In failed (code " + statusCode + "). Please try again.");
                         }
                     }
                 });
 
         googleSignInButton.setOnClickListener(v -> {
             googleSignInButton.setEnabled(false);
-            signOutStaleGoogleAccount();
-            googleSignInLauncher.launch(googleSignInClient.getSignInIntent());
+            if (GoogleSignIn.getLastSignedInAccount(this) != null) {
+                googleSignInClient.signOut().addOnCompleteListener(task ->
+                        googleSignInLauncher.launch(googleSignInClient.getSignInIntent()));
+            } else {
+                googleSignInLauncher.launch(googleSignInClient.getSignInIntent());
+            }
         });
 
         loginButton.setOnClickListener(v -> {
@@ -136,17 +145,6 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * If the user previously signed in with a Google account (via this app) but is now
-     * back at login, sign out of Google so the picker shows all accounts again instead
-     * of silently re-selecting the last one. Firebase session is untouched.
-     */
-    private void signOutStaleGoogleAccount() {
-        if (GoogleSignIn.getLastSignedInAccount(this) != null) {
-            googleSignInClient.signOut().addOnCompleteListener(task -> { });
-        }
-    }
-
     private void firebaseAuthWithGoogle(String idToken) {
         AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
         mAuth.signInWithCredential(credential)
@@ -166,6 +164,7 @@ public class LoginActivity extends AppCompatActivity {
                                     googleSignInButton.setEnabled(true);
                                 });
                     } else {
+                        Log.e("GoogleSignIn", "Firebase signInWithCredential failed", task.getException());
                         showAlert("Google Sign-In failed. Please try again.");
                         googleSignInButton.setEnabled(true);
                     }
