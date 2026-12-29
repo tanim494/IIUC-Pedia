@@ -57,7 +57,7 @@ Key contributions include:
 
 ## 🔗 Download APK
 
-👉 [**Download IIUC Pedia APK (Latest)**](https://github.com/tanim494/IIUC-Pedia/releases/download/Release/IIUC.Pedia.v3.5.apk)
+👉 [**Download IIUC Pedia**](https://iiuc-pedia.vercel.app/)
 
 -----
 
