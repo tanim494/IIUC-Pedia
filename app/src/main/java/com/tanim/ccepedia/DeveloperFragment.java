@@ -422,6 +422,12 @@ public class DeveloperFragment extends Fragment {
                             @Override
                             public void onFileClick(FileItem item) {
                                 sheet.dismiss();
+                                // Track view count for the uploader.
+                                if (item.getUploaderUid() != null && !item.getUploaderUid().isEmpty()) {
+                                    ViewTracker.incrementUserViewCountByUid(item.getUploaderUid());
+                                } else if (item.getUploaderStudentId() != null) {
+                                    ViewTracker.incrementUserViewCount(item.getUploaderStudentId());
+                                }
                                 PdfViewerFragment fragment = PdfViewerFragment.newInstance(
                                         item.getUrl(), item.getFileName(), item.getUploaderStudentId());
                                 getParentFragmentManager()
